@@ -230,14 +230,33 @@
       <% if (!isEmpty) { %>
       <% if (note.getLabelValue("categoryName") === "友链") { %>
       <div class="fLinkContainer">
-        <% const fLnksDate = content.replace(/<\/?pre>/g, '').replace(/[\n\s]/g, "");const fLinks = JSON.parse(fLnksDate); 
-            for (let key in fLinks) {%>
-        <a class="fLink cf-friends-link" href="<%= fLinks[key]['link'] %>" target="_blank" rel="noopener">
-          <img class="cf-friends-avatar" src="<%= fLinks[key]['img'] %>" alt="<%= fLinks[key]['title'] %>">
-          <div id="fLinkTitle" class="cf-friends-name"><%= fLinks[key]['title'] %></div>
-          <div id="fLinkDes"><%= fLinks[key]['des'] %></div>
-        </a>
-        <% }%>
+        <% 
+        let fLinks = [];
+        try {
+          let fLnksDate = content
+            .replace(/<\/?pre>/g, '')
+            .replace(/<[^>]+>/g, '')
+            .replace(/&quot;/g, '"')
+            .replace(/&amp;/g, '&')
+            .replace(/[\n\s]/g, "");
+          const parsed = JSON.parse(fLnksDate);
+          if(parsed && typeof parsed === 'object'){
+            fLinks = parsed;
+          }
+        } catch (err) {
+          console.error("友链JSON解析出错:", err);
+          fLinks = [];
+        }
+        
+        for (let key in fLinks) {
+          const item = fLinks[key];
+        %>
+          <a class="fLink cf-friends-link" href="<%= item['link'] %>" target="_blank" rel="noopener">
+            <img class="cf-friends-avatar" src="<%= item['img'] %>" alt="<%= item['title'] %>">
+            <div id="fLinkTitle" class="cf-friends-name"><%= item['title'] %></div>
+            <div id="fLinkDes"><%= item['des'] %></div>
+          </a>
+        <% } %>
       </div>
       <div>
         <hr>
