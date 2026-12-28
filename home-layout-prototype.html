@@ -554,9 +554,11 @@
   .q-globe svg{width:14.5px;height:14.5px;}
   .q-globe:hover{color:#d6faff;border-color:rgba(143,242,255,.35);}
   .q-langPop{position:absolute;right:0;top:calc(100% + 6px);z-index:14;display:none;
-    grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:6px;min-width:186px;
-    border:1px solid rgba(143,242,255,.2);border-radius:9px;background:rgba(10,17,26,.98);
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:6px;width:330px;max-height:336px;
+    overflow:auto;border:1px solid rgba(143,242,255,.2);border-radius:9px;background:rgba(10,17,26,.98);
     box-shadow:0 14px 34px rgba(0,0,0,.55);}
+  .q-langPop::-webkit-scrollbar{width:5px;}
+  .q-langPop::-webkit-scrollbar-thumb{background:rgba(143,242,255,.22);border-radius:3px;}
   .q-langPop.open{display:grid;}
   .q-langPop button{padding:4px 8px;border:0;border-radius:5px;background:transparent;
     color:#9fb6c9;font:inherit;font-size:10.5px;text-align:left;cursor:pointer;white-space:nowrap;}
@@ -1463,7 +1465,7 @@ function viewP(kind) {
     flinks: { nav: 'flinks', t: '友链', e: 'friends', d: '互换友链请走留言板或邮件', body: pageFlinks },
     board: { nav: 'board', t: '留言板', e: 'guestbook', d: '海内存知己，天涯若比邻', body: pageBoard },
     about: { nav: 'about', t: '关于', e: 'about', d: '自建博客的一些来路', body: pageAbout },
-    stat: { nav: 'stat', t: t('pageTitle'), e: 'analytics', d: t('pageDesc'), body: pageStat },
+    stat: { nav: 'stat', t: t('label.analytics'), e: 'analytics', d: '', body: pageStat },
     post: { nav: '', t: 'C++独占资源句柄（FILE*/socket/HANDLE）裸成员陷阱', e: 'post', d: '', body: pagePost }
   };
   var m = META[kind] || META.recent;
@@ -1545,12 +1547,14 @@ function loadVisits() {
    umami 分享页本身带 X-Frame-Options: SAMEORIGIN + CSP frame-ancestors 'self'，
    浏览器不允许外站 iframe；这里改为取分享 token 直连数据接口，在自己的 DOM 里画图。
    右上角的语言按钮照 umami 原生语义：只切本页全部 UI 文案（含卡片名），不过滤数据。 */
-var STAT_LANGS = [['zh', '中文'], ['zh-TW', '中文（繁體）'], ['en', 'English'], ['ja', '日本語']];
-var STAT_LANG_CODES = ['zh', 'zh-TW', 'en', 'ja'];
+/* 右上角的语言按钮照 umami 原生语义：只切本页全部 UI 文案，不过滤数据。
+   文案不是手写，直接内联 umami v2.19.0 官方语言包（src/lang/*.json）的 52 种语言，只取本页用到的键。 */
+var UMAMI_I18N = {"am-ET":{"label.all":"All","label.all-time":"All time","label.analytics":"Analytics","label.back":"Back","label.bounce-rate":"Bounce rate","label.browsers":"Browsers","label.cities":"Cities","label.countries":"Countries","label.devices":"Devices","label.dismiss":"Dismiss","label.events":"Events","label.language":"Language","label.languages":"Languages","label.last-days":"Last {x} days","label.last-hours":"Last {x} hours","label.max":"Max","label.more":"More","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"Pages","label.query-parameters":"Query parameters","label.realtime":"Realtime","label.referrers":"Referrers","label.regions":"Regions","label.screens":"Screens","label.today":"Today","label.unknown":"Unknown","label.views":"Views","label.visit-duration":"Visit duration","label.visitors":"Visitors","message.no-data-available":"No data available."},"ar-SA":{"label.all":"الكل","label.all-time":"كل الوقت","label.analytics":"تحليلات","label.back":"للخلف","label.bounce-rate":"معدل الارتداد","label.browsers":"المتصفحات","label.cities":"المدن","label.countries":"الدول","label.devices":"الأجهزة","label.dismiss":"تجاهل","label.events":"الأحداث","label.language":"اللغة","label.languages":"اللغات","label.last-days":"آخر {x} يوم/ايام","label.last-hours":"آخر {x} ساعة","label.max":"الحد الأقصى","label.more":"المزيد","label.none":"غير معرّف","label.os":"نظام التشغيل","label.overview":"نظرة عامة","label.pages":"الصفحات","label.query-parameters":"متغيرات الرابط","label.realtime":"الوقت الفعلي","label.referrers":"التحويلات","label.regions":"المناطق","label.screens":"الشاشات","label.today":"اليوم","label.unknown":"غير معروف","label.views":"المشاهدات","label.visit-duration":"متوسط وقت الزيارة","label.visitors":"الزوار","message.no-data-available":"لا توجد بيانات متاحة."},"be-BY":{"label.all":"Усё","label.all-time":"Увесь час","label.analytics":"Аналітыка","label.back":"Назад","label.bounce-rate":"Паказчык адмоваў","label.browsers":"Браўзеры","label.cities":"Гарады","label.countries":"Краіны","label.devices":"Прылады","label.dismiss":"Адхіліць","label.events":"Падзеі","label.language":"Мова","label.languages":"Мовы","label.last-days":"Апошнія {x} дзён","label.last-hours":"Апошнія {x} гадзіны","label.max":"Максімум","label.more":"Болей","label.none":"Няма","label.os":"Аперацыйная сістэма","label.overview":"Агляд","label.pages":"Старонкі","label.query-parameters":"Параметры запыту","label.realtime":"У рэяльным часе","label.referrers":"Рэферэры","label.regions":"Рэгіёны","label.screens":"Экраны","label.today":"Сёння","label.unknown":"Невядома","label.views":"Прагляды","label.visit-duration":"Сярэдняя даўжыня наведвання","label.visitors":"Наведвальнікі","message.no-data-available":"Няма дадзеных."},"bg-BG":{"label.all":"Всички","label.all-time":"За всички времена","label.analytics":"Анализи","label.back":"Назад","label.bounce-rate":"Kоефициент на отказ","label.browsers":"Браузъри","label.cities":"Градове","label.countries":"Държави","label.devices":"Устройства","label.dismiss":"Отхвърли","label.events":"Събития","label.language":"Език","label.languages":"Езици","label.last-days":"Последните {x} дни","label.last-hours":"Последните {x} часа","label.max":"Максимум","label.more":"Още","label.none":"Няма","label.os":"ОС","label.overview":"Общ преглед","label.pages":"Страници","label.query-parameters":"Параметри на търсене","label.realtime":"В реално време","label.referrers":"Референти","label.regions":"Региони","label.screens":"Екрани","label.today":"Днес","label.unknown":"Неизвестен","label.views":"Прегледи","label.visit-duration":"Visit duration","label.visitors":"Посетители","message.no-data-available":"Няма налични данни."},"bn-BD":{"label.all":"সবগুলো","label.all-time":"সব সময়","label.analytics":"Analytics","label.back":"পেছনে","label.bounce-rate":"উপরে উঠার হার","label.browsers":"ব্রাউজার সমূহ","label.cities":"শহরসমূহ","label.countries":"দেশসমূহ","label.devices":"ডিভাইস গুলো","label.dismiss":"বাতিল","label.events":"ঘটনা","label.language":"ভাষা","label.languages":"ভাষা","label.last-days":"শেষ {x} দিন","label.last-hours":"শেষ {x} ঘন্টা","label.max":"Max","label.more":"আরও","label.none":"কিছুই না","label.os":"OS","label.overview":"Overview","label.pages":"পৃষ্ঠাগুলি","label.query-parameters":"Query parameters","label.realtime":"সরাসরি","label.referrers":"রেফারার্স","label.regions":"Regions","label.screens":"স্ক্রিনগুলি","label.today":"আজ","label.unknown":"অজানা","label.views":"ভিউস","label.visit-duration":"গড় পরিদর্শনের সময়","label.visitors":"পরিদর্শনার্থী","message.no-data-available":"কোন তথ্য নেই।"},"bs-BA":{"label.all":"Sve","label.all-time":"Cijelo vrijeme","label.analytics":"Analitike","label.back":"Nazad","label.bounce-rate":"Bounce rate","label.browsers":"Browseri","label.cities":"Gradovi","label.countries":"Zemlje","label.devices":"Uređaji","label.dismiss":"Odbaci","label.events":"Događaji","label.language":"Jezik","label.languages":"Jezici","label.last-days":"Zadnjih {x} dana","label.last-hours":"Zadnjih {x} sati","label.max":"Max","label.more":"Više","label.none":"None","label.os":"OS","label.overview":"Pregled","label.pages":"Stranice","label.query-parameters":"Query parametri","label.realtime":"Realno vrijeme","label.referrers":"Referrers","label.regions":"Regioni","label.screens":"Ekrani","label.today":"Danas","label.unknown":"Nepoznato","label.views":"Pregledi","label.visit-duration":"Prosječno vrijeme posjete","label.visitors":"Posjetitelji","message.no-data-available":"Nema dostupnih podataka."},"ca-ES":{"label.all":"Tots","label.all-time":"Sempre","label.analytics":"Analítiques","label.back":"Enrere","label.bounce-rate":"Percentatge de rebot","label.browsers":"Navegadors","label.cities":"Ciutats","label.countries":"Països","label.devices":"Dispositius","label.dismiss":"Descarta","label.events":"Esdeveniments","label.language":"Idioma","label.languages":"Idiomes","label.last-days":"Últims {x} dies","label.last-hours":"Últimes {x} hores","label.max":"Màx","label.more":"Més","label.none":"Cap","label.os":"SO","label.overview":"Resum","label.pages":"Pàgines","label.query-parameters":"Paràmetres de consulta","label.realtime":"Temps real","label.referrers":"Referents","label.regions":"Regions","label.screens":"Pantalles","label.today":"Avui","label.unknown":"Desconegut","label.views":"Vistes","label.visit-duration":"Temps mitjà de visita","label.visitors":"Visitants","message.no-data-available":"No hi ha dades disponibles."},"cs-CZ":{"label.all":"Vše","label.all-time":"Celá doba","label.analytics":"Analytics","label.back":"Zpět","label.bounce-rate":"Okamžité opuštění","label.browsers":"Prohlížeče","label.cities":"Města","label.countries":"Státy","label.devices":"Zařízení","label.dismiss":"Odejít","label.events":"Události","label.language":"Jazyk","label.languages":"Jazyky","label.last-days":"Posledních {x} dnů","label.last-hours":"Posledních {x} hodin","label.max":"Max","label.more":"Více","label.none":"None","label.os":"OS","label.overview":"Přehled","label.pages":"Stránky","label.query-parameters":"Query parameters","label.realtime":"Aktuálně","label.referrers":"Odkazy","label.regions":"Regions","label.screens":"Screens","label.today":"Dnes","label.unknown":"Neznámý","label.views":"Zobrazení","label.visit-duration":"Průměrný čas návštěvy","label.visitors":"Návštěvníci","message.no-data-available":"Žádná data."},"da-DK":{"label.all":"Alle","label.all-time":"Altid","label.analytics":"Analytics","label.back":"Tilbage","label.bounce-rate":"Afvisningsprocent","label.browsers":"Browsere","label.cities":"Cities","label.countries":"Lande","label.devices":"Enheder","label.dismiss":"Afvis","label.events":"Hændelser","label.language":"Sprog","label.languages":"Sprog","label.last-days":"Sidste {x} dage","label.last-hours":"Sidste {x} timer","label.max":"Max","label.more":"Mere","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"Sider","label.query-parameters":"Query parameters","label.realtime":"Realtid","label.referrers":"Henvisninger","label.regions":"Regions","label.screens":"Screens","label.today":"Idag","label.unknown":"Ukendt","label.views":"Visninger","label.visit-duration":"Gennemsnitlig besøgstid","label.visitors":"Besøgende","message.no-data-available":"Ingen data tilgængelig."},"de-CH":{"label.all":"Alli","label.all-time":"Gsamte Zitruum","label.analytics":"Analytics","label.back":"Zrugg","label.bounce-rate":"Absprungsrate","label.browsers":"Browser","label.cities":"Städt","label.countries":"Länder","label.devices":"Grät","label.dismiss":"Verwärfe","label.events":"Ereigniss","label.language":"Sprach","label.languages":"Sprache","label.last-days":"Letzti {x} Täg","label.last-hours":"Letzti {x} Stunde","label.max":"Max","label.more":"Meh","label.none":"Keis","label.os":"OS","label.overview":"Übersicht","label.pages":"Siite","label.query-parameters":"Abfragparameter","label.realtime":"Echtzit","label.referrers":"Verwiisendi","label.regions":"Regionä","label.screens":"Bildschirmuflösige","label.today":"Hüt","label.unknown":"Unbekannt","label.views":"Ufrüef","label.visit-duration":"Durchschn. Bsuechsziit","label.visitors":"Bsuecher","message.no-data-available":"Kei Date vorhande."},"de-DE":{"label.all":"Alle","label.all-time":"Gesamter Zeitraum","label.analytics":"Analysen","label.back":"Zurück","label.bounce-rate":"Absprungrate","label.browsers":"Browser","label.cities":"Städte","label.countries":"Länder","label.devices":"Geräte","label.dismiss":"Verwerfen","label.events":"Ereignisse","label.language":"Sprache","label.languages":"Sprachen","label.last-days":"Letzten {x} Tage","label.last-hours":"Letzten {x} Stunden","label.max":"Max","label.more":"Mehr","label.none":"Keine","label.os":"OS","label.overview":"Übersicht","label.pages":"Seiten","label.query-parameters":"Abfrageparameter","label.realtime":"Echtzeit","label.referrers":"Übermittler","label.regions":"Regionen","label.screens":"Bildschirmauflösungen","label.today":"Heute","label.unknown":"Unbekannt","label.views":"Aufrufe","label.visit-duration":"Durchschn. Besuchszeit","label.visitors":"Besucher","message.no-data-available":"Keine Daten vorhanden."},"el-GR":{"label.all":"All","label.all-time":"All time","label.analytics":"Analytics","label.back":"Πίσω","label.bounce-rate":"Ποσοστό αναπήδησης","label.browsers":"Προγράμματα περιήγησης","label.cities":"Cities","label.countries":"Χώρες","label.devices":"Συσκευές","label.dismiss":"Dismiss","label.events":"Γεγονότα","label.language":"Language","label.languages":"Languages","label.last-days":"Τελευταίες {x} ημέρες","label.last-hours":"Τελευταίες {x} ώρες","label.max":"Max","label.more":"Περισσότερα","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"Σελίδες","label.query-parameters":"Query parameters","label.realtime":"Realtime","label.referrers":"Παραπομπές","label.regions":"Regions","label.screens":"Screens","label.today":"Σήμερα","label.unknown":"Άγνωστο","label.views":"Προβολές","label.visit-duration":"Μέσος χρόνος επίσκεψης","label.visitors":"Επισκέπτες","message.no-data-available":"Δεν υπάρχουν διαθέσιμα δεδομένα."},"en-GB":{"label.all":"All","label.all-time":"All time","label.analytics":"Analytics","label.back":"Back","label.bounce-rate":"Bounce rate","label.browsers":"Browsers","label.cities":"Cities","label.countries":"Countries","label.devices":"Devices","label.dismiss":"Dismiss","label.events":"Events","label.language":"Language","label.languages":"Languages","label.last-days":"Last {x} days","label.last-hours":"Last {x} hours","label.max":"Max","label.more":"More","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"Pages","label.query-parameters":"Query parameters","label.realtime":"Realtime","label.referrers":"Referrers","label.regions":"Regions","label.screens":"Screens","label.today":"Today","label.unknown":"Unknown","label.views":"Views","label.visit-duration":"Visit duration","label.visitors":"Visitors","message.no-data-available":"No data available."},"en-US":{"label.all":"All","label.all-time":"All time","label.analytics":"Analytics","label.back":"Back","label.bounce-rate":"Bounce rate","label.browsers":"Browsers","label.cities":"Cities","label.countries":"Countries","label.devices":"Devices","label.dismiss":"Dismiss","label.events":"Events","label.language":"Language","label.languages":"Languages","label.last-days":"Last {x} days","label.last-hours":"Last {x} hours","label.max":"Max","label.more":"More","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"Pages","label.query-parameters":"Query parameters","label.realtime":"Realtime","label.referrers":"Referrers","label.regions":"Regions","label.screens":"Screens","label.today":"Today","label.unknown":"Unknown","label.views":"Views","label.visit-duration":"Visit duration","label.visitors":"Visitors","message.no-data-available":"No data available."},"es-ES":{"label.all":"Todos","label.all-time":"Todos los tiempos","label.analytics":"Analíticas","label.back":"Atrás","label.bounce-rate":"Porcentaje de rebote","label.browsers":"Navegadores","label.cities":"Ciudades","label.countries":"Países","label.devices":"Dispositivos","label.dismiss":"Cerrar","label.events":"Eventos","label.language":"Idioma","label.languages":"Idiomas","label.last-days":"Últimos {x} días","label.last-hours":"Últimas {x} horas","label.max":"Max","label.more":"Más","label.none":"Ninguno","label.os":"Sistema","label.overview":"Resumen","label.pages":"Páginas","label.query-parameters":"Parámetros de petición","label.realtime":"Tiempo real","label.referrers":"Referido desde","label.regions":"Regiones","label.screens":"Pantallas","label.today":"Hoy","label.unknown":"Desconocida","label.views":"Vistas","label.visit-duration":"Tiempo promedio de visita","label.visitors":"Visitantes","message.no-data-available":"No hay información disponible."},"fa-IR":{"label.all":"همه","label.all-time":"تمامی زمان‌ها","label.analytics":"تجزیه و تحلیل","label.back":"بازگشت","label.bounce-rate":"نرخ ریزش","label.browsers":"مرورگرها","label.cities":"شهرها","label.countries":"کشورها","label.devices":"دستگاه‌ها","label.dismiss":"رد کردن","label.events":"رویدادها","label.language":"زبان","label.languages":"زبان‌ها","label.last-days":"{x} روز گذشته","label.last-hours":"{x} ساعت گذشته","label.max":"حداکثر","label.more":"بیشتر","label.none":"هیچ","label.os":"سیستم عامل","label.overview":"بررسی کلی","label.pages":"صفحه‌ها","label.query-parameters":"پارامترهای کوئری","label.realtime":"آمار زنده","label.referrers":"ارجاع دهندگان","label.regions":"مناطق","label.screens":"صفحه","label.today":"امروز","label.unknown":"ناشناخته","label.views":"بازدید","label.visit-duration":"میانگین زمان بازدید","label.visitors":"بازدیدکننده","message.no-data-available":"اطلاعاتی موجود نیست."},"fi-FI":{"label.all":"Kaikki","label.all-time":"Alusta lähtien","label.analytics":"Analytics","label.back":"Takaisin","label.bounce-rate":"Välitön poistuminen","label.browsers":"Selaimet","label.cities":"Cities","label.countries":"Maat","label.devices":"Laitteet","label.dismiss":"Hylkää","label.events":"Tapahtumat","label.language":"Kieli","label.languages":"Kielet","label.last-days":"Viimeisimmät {x} päivää","label.last-hours":"Viimeisimmät {x} tuntia","label.max":"Max","label.more":"Lisää","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"Sivut","label.query-parameters":"Query parameters","label.realtime":"Juuri nyt","label.referrers":"Viittaajat","label.regions":"Regions","label.screens":"Screens","label.today":"Tänään","label.unknown":"Tuntematon","label.views":"Näyttökerrat","label.visit-duration":"Keskimääräinen vierailuaika","label.visitors":"Vierailijat","message.no-data-available":"Tietoja ei ole käytettävissä."},"fo-FO":{"label.all":"Alt","label.all-time":"All time","label.analytics":"Analytics","label.back":"Aftur","label.bounce-rate":"Bounce prosenttal","label.browsers":"Kagar","label.cities":"Cities","label.countries":"Lond","label.devices":"Tóleindir","label.dismiss":"Lat fara","label.events":"Hendingar/tiltøk","label.language":"Language","label.languages":"Languages","label.last-days":"Seinastu {x} dagarnar","label.last-hours":"Seinastu {x} tímarnar","label.max":"Max","label.more":"Meira","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"Síðir","label.query-parameters":"Query parameters","label.realtime":"Beinleiðis","label.referrers":"Framsendingar","label.regions":"Regions","label.screens":"Screens","label.today":"Í dag","label.unknown":"Ókent","label.views":"Sýningar","label.visit-duration":"Miðal vitjurnartíð ","label.visitors":"Vitjandi","message.no-data-available":"Einki data tøk."},"fr-FR":{"label.all":"Tout","label.all-time":"Toutes les données","label.analytics":"Analytics","label.back":"Retour","label.bounce-rate":"Taux de rebond","label.browsers":"Navigateurs","label.cities":"Villes","label.countries":"Pays","label.devices":"Appareils","label.dismiss":"Ignorer","label.events":"Évènements","label.language":"Langue","label.languages":"Langues","label.last-days":"{x} derniers jours","label.last-hours":"{x} dernières heures","label.max":"Max","label.more":"Plus","label.none":"Aucun","label.os":"OS","label.overview":"Vue d'ensemble","label.pages":"Pages","label.query-parameters":"Paramètres de requête","label.realtime":"Temps réel","label.referrers":"Sites référents","label.regions":"Régions","label.screens":"Résolutions d'écran","label.today":"Aujourd'hui","label.unknown":"Inconnu","label.views":"Vues","label.visit-duration":"Temps de visite","label.visitors":"Visiteurs","message.no-data-available":"Aucune donnée disponible."},"ga-ES":{"label.all":"Todo","label.all-time":"Sempre","label.analytics":"Analíticas","label.back":"Atrás","label.bounce-rate":"Proporción de rebote","label.browsers":"Navegadores","label.cities":"Cidades","label.countries":"Países","label.devices":"Dispositivos","label.dismiss":"Desbotar","label.events":"Eventos","label.language":"Idioma","label.languages":"Idiomas","label.last-days":"Últimos {x} días","label.last-hours":"Últimas {x} horas","label.max":"Max","label.more":"Máis","label.none":"None","label.os":"Sistema operativo","label.overview":"Resumo","label.pages":"Páxinas","label.query-parameters":"Parámetros da petición","label.realtime":"Agora mesmo","label.referrers":"Orixes","label.regions":"Rexións","label.screens":"Pantallas","label.today":"Hoxe","label.unknown":"Descoñecido","label.views":"Visualizacións","label.visit-duration":"Tempo medio de visita","label.visitors":"Visitantes","message.no-data-available":"Sen datos dispoñibles."},"he-IL":{"label.all":"הכל","label.all-time":"All time","label.analytics":"Analytics","label.back":"חזרה","label.bounce-rate":"Bounce rate","label.browsers":"דפדפנים","label.cities":"Cities","label.countries":"מדינות","label.devices":"מכשירים","label.dismiss":"שיחרור","label.events":"אירועים","label.language":"Language","label.languages":"Languages","label.last-days":"{x} ימים אחרונים","label.last-hours":"{x} שעות אחרונות","label.max":"Max","label.more":"עוד","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"דפים","label.query-parameters":"Query parameters","label.realtime":"זמן אמת","label.referrers":"מפנים","label.regions":"Regions","label.screens":"Screens","label.today":"היום","label.unknown":"לא ידוע","label.views":"צפיות","label.visit-duration":"זמן ביקור ממוצע","label.visitors":"מבקרים","message.no-data-available":"אין מידע זמין"},"hi-IN":{"label.all":"सब","label.all-time":"All time","label.analytics":"Analytics","label.back":"पीछे","label.bounce-rate":"उछाल दर","label.browsers":"वेब ब्राउज़र","label.cities":"Cities","label.countries":"देश","label.devices":"उपकरण","label.dismiss":"खारिज कीजिये","label.events":"स्पर्धाएँ","label.language":"Language","label.languages":"Languages","label.last-days":"पिछले {x} दिन","label.last-hours":"पिछले {x} घंटे","label.max":"Max","label.more":"और","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"पृष्ठों","label.query-parameters":"Query parameters","label.realtime":"वास्तव काल","label.referrers":"सन्दर्भदाता","label.regions":"Regions","label.screens":"Screens","label.today":"आज","label.unknown":"अज्ञात","label.views":"दृश्य","label.visit-duration":"औसत दृश्य समय","label.visitors":"आगंतुकों","message.no-data-available":"कोई डेटा उपलब्ध नहीं है।"},"hr-HR":{"label.all":"Sve","label.all-time":"Svo vrijeme","label.analytics":"Analytics","label.back":"Natrag ","label.bounce-rate":"Bounce rate","label.browsers":"Browsers","label.cities":"Cities","label.countries":"Countries","label.devices":"Devices","label.dismiss":"Odbaci","label.events":"Events","label.language":"Jezik","label.languages":"Languages","label.last-days":"Zadnjih {x} dana","label.last-hours":"Zadnjih {x} sati","label.max":"Max","label.more":"Više","label.none":"Ništa","label.os":"OS","label.overview":"Overview","label.pages":"Pages","label.query-parameters":"Query parameters","label.realtime":"Stvarno vrijeme","label.referrers":"Referrers","label.regions":"Regions","label.screens":"Screens","label.today":"Danas","label.unknown":"Nepoznato","label.views":"Views","label.visit-duration":"Visit duration","label.visitors":"Visitors","message.no-data-available":"Nema dostupnih podataka."},"hu-HU":{"label.all":"Összes","label.all-time":"All time","label.analytics":"Analytics","label.back":"Vissza","label.bounce-rate":"Visszafordulási arány","label.browsers":"Böngészők","label.cities":"Cities","label.countries":"Országok","label.devices":"Eszközök","label.dismiss":"Mellőzés","label.events":"Események","label.language":"Language","label.languages":"Languages","label.last-days":"Legutóbbi {x} nap","label.last-hours":"Legutóbbi {x} óra","label.max":"Max","label.more":"Bővebben","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"Oldalak","label.query-parameters":"Query parameters","label.realtime":"Valós idejű","label.referrers":"Hivatkozók","label.regions":"Regions","label.screens":"Screens","label.today":"Ma","label.unknown":"Ismeretlen","label.views":"Megtekintések","label.visit-duration":"Átlagos látogatási idő","label.visitors":"Látogatók","message.no-data-available":"Nincs rendelkezésre álló adat."},"id-ID":{"label.all":"Semua","label.all-time":"Semua waktu","label.analytics":"Analitik","label.back":"Kembali","label.bounce-rate":"Rasio pentalan","label.browsers":"Peramban","label.cities":"Kota","label.countries":"Negara","label.devices":"Perangkat","label.dismiss":"Tutup","label.events":"Peristiwa","label.language":"Bahasa","label.languages":"Bahasa","label.last-days":"{x} hari terakhir","label.last-hours":"{x} jam terakhir","label.max":"Maks","label.more":"Lebih banyak","label.none":"Tidak ada","label.os":"OS","label.overview":"Tinjauan umum","label.pages":"Halaman","label.query-parameters":"Query parameters","label.realtime":"Waktu nyata","label.referrers":"Perujuk","label.regions":"Wilayah","label.screens":"Layar","label.today":"Hari ini","label.unknown":"Tidak diketahui","label.views":"Tampilan","label.visit-duration":"Waktu kunjungan rata-rata","label.visitors":"Pengunjung","message.no-data-available":"Tidak ada data."},"it-IT":{"label.all":"Tutto","label.all-time":"Sempre","label.analytics":"Analytics","label.back":"Indietro","label.bounce-rate":"Frequenza di rimbalzo","label.browsers":"Browser","label.cities":"Cities","label.countries":"Nazioni","label.devices":"Dispositivi","label.dismiss":"Scarta","label.events":"Eventi","label.language":"Lingua","label.languages":"Lingue","label.last-days":"Ultimi {x} giorni","label.last-hours":"Ultime {x} ore","label.max":"Max","label.more":"Dettagli","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"Pagine","label.query-parameters":"Query parameters","label.realtime":"Tempo reale","label.referrers":"Referrers","label.regions":"Regions","label.screens":"Screens","label.today":"Oggi","label.unknown":"Sconosciuto","label.views":"Visualizzazioni","label.visit-duration":"Tempo medio di visita","label.visitors":"Visitatori","message.no-data-available":"Nessun dato disponibile."},"ja-JP":{"label.all":"すべて","label.all-time":"すべての時間帯","label.analytics":"アナリティクス","label.back":"戻る","label.bounce-rate":"直帰率","label.browsers":"ブラウザ","label.cities":"都市","label.countries":"国名","label.devices":"デバイス","label.dismiss":"却下","label.events":"イベント","label.language":"言語","label.languages":"言語","label.last-days":"過去{x}日間","label.last-hours":"過去{x}時間","label.max":"最大","label.more":"もっと見る","label.none":"なし","label.os":"OS","label.overview":"概要","label.pages":"ページ","label.query-parameters":"クエリパラメーター","label.realtime":"リアルタイム","label.referrers":"リファラー","label.regions":"地域","label.screens":"画面サイズ","label.today":"今日","label.unknown":"不明","label.views":"表示","label.visit-duration":"平均滞在時間","label.visitors":"訪問者","message.no-data-available":"データがありません。"},"km-KH":{"label.all":"ទាំងអស់","label.all-time":"គ្រប់ពេល","label.analytics":"Analytics","label.back":"ថយក្រោយ","label.bounce-rate":"ចំនួនវិលត្រឡប់","label.browsers":"កម្មវិធី","label.cities":"ទីក្រុង","label.countries":"ប្រទេស","label.devices":"ឧបករណ៍","label.dismiss":"រំសាយ","label.events":"ព្រឹត្តិការណ៍","label.language":"ភាសា","label.languages":"ភាសា","label.last-days":"{x} ថ្ងៃចុងក្រោយ","label.last-hours":"{x} ម៉ោងចុងក្រោយ","label.max":"Max","label.more":"បន្ថែម","label.none":"មិនមាន","label.os":"OS","label.overview":"ទិដ្ឋភាពរួម","label.pages":"ទំព័រ","label.query-parameters":"ប៉ារ៉ាម៉ែត្រ Query","label.realtime":"ឥលូវនេះ","label.referrers":"អ្នកណែនាំ","label.regions":"តំបន់","label.screens":"ប្រភេទឧបករណ៍","label.today":"ថ្ងៃនេះ","label.unknown":"មិនស្គាល់","label.views":"អ្នកចូលមើល","label.visit-duration":"រយៈពេលទស្សនា","label.visitors":"អ្នកទស្សនា","message.no-data-available":"មិនមានទិន្នន័យ។"},"ko-KR":{"label.all":"전체","label.all-time":"전체 시간","label.analytics":"분석","label.back":"뒤로","label.bounce-rate":"이탈률","label.browsers":"브라우저","label.cities":"도시","label.countries":"국가","label.devices":"기기","label.dismiss":"무시하기","label.events":"이벤트","label.language":"언어","label.languages":"언어","label.last-days":"지난 {x}일","label.last-hours":"지난 {x}시간","label.max":"최대","label.more":"더 보기","label.none":"없음","label.os":"운영 체제","label.overview":"개요","label.pages":"페이지","label.query-parameters":"쿼리 매개 변수","label.realtime":"실시간","label.referrers":"리퍼러","label.regions":"지역","label.screens":"화면","label.today":"오늘","label.unknown":"알 수 없음","label.views":"조회","label.visit-duration":"방문 시간","label.visitors":"방문자","message.no-data-available":"사용할 수 있는 데이터가 없습니다."},"lt-LT":{"label.all":"Visi","label.all-time":"Visas laikotarpis","label.analytics":"Analytics","label.back":"Atgal","label.bounce-rate":"Atmetimo rodiklis","label.browsers":"Naršyklės","label.cities":"Miestai","label.countries":"Šalys","label.devices":"Įrenginiai","label.dismiss":"Gerai","label.events":"Įvykiai","label.language":"Kalba","label.languages":"Kalbos","label.last-days":"{x, plural, =0 {Paskutinės # dienų} zero {Paskutinės # dienų} one {Paskutinė diena} other {Paskutinės # dienos}}","label.last-hours":"{x, plural, =0 {Paskutinės # valandų} zero {Paskutinės # valandų} one {Paskutinė # valanda} other {Paskutinės # valandos}}","label.max":"Max","label.more":"Daugiau","label.none":"None","label.os":"Operacinės sistemos","label.overview":"Apžvalga","label.pages":"Puslapiai","label.query-parameters":"Užklausų parametrai","label.realtime":"Realiuoju laiku","label.referrers":"Persiuntėjai","label.regions":"Regionai","label.screens":"Ekranai","label.today":"Šiandien","label.unknown":"Nežinoma","label.views":"Peržiūros","label.visit-duration":"Vidutinė vizito trukmė","label.visitors":"Lankytojai","message.no-data-available":"Nėra jokių duomenų."},"mn-MN":{"label.all":"Бүх","label.all-time":"Бүх цаг үеийн","label.analytics":"Аналитик","label.back":"Буцах","label.bounce-rate":"Нэг хуудас үзээд гарсан","label.browsers":"Хөтөч","label.cities":"Хотууд","label.countries":"Улс","label.devices":"Төхөөрөмж","label.dismiss":"Үл хэрэгсэх","label.events":"Үйлдэл","label.language":"Хэл","label.languages":"Хэл","label.last-days":"Сүүлийн {x} хоног","label.last-hours":"Сүүлийн {x} цаг","label.max":"Max","label.more":"Цааш","label.none":"Байхгүй","label.os":"OS","label.overview":"Тойм","label.pages":"Хуудас","label.query-parameters":"Query параметр","label.realtime":"Яг одоо","label.referrers":"Чиглүүлэгч","label.regions":"Бүсүүд","label.screens":"Дэлгэц","label.today":"Өнөөдөр","label.unknown":"Тодорхойгүй","label.views":"Үзсэн","label.visit-duration":"Зочилсон дундаж хугацаа","label.visitors":"Зочин","message.no-data-available":"Өгөгдөл алга."},"ms-MY":{"label.all":"Semua","label.all-time":"All time","label.analytics":"Analytics","label.back":"Kembali","label.bounce-rate":"Kadar lantunan","label.browsers":"Pelayar web","label.cities":"Cities","label.countries":"Negara","label.devices":"Peranti","label.dismiss":"Ketepikan","label.events":"Peristiwa","label.language":"Language","label.languages":"Languages","label.last-days":"{x} hari lepas","label.last-hours":"{x} jam lepas","label.max":"Max","label.more":"Lebih banyak lagi","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"Halaman","label.query-parameters":"Query parameters","label.realtime":"Siaran langsung","label.referrers":"Perujuk","label.regions":"Regions","label.screens":"Screens","label.today":"Hari ini","label.unknown":"Tidak diketahui","label.views":"Lawatan","label.visit-duration":"Purata tempoh masa lawatan","label.visitors":"Pelawat","message.no-data-available":"Tiada data yang boleh didapati."},"my-MM":{"label.all":"အားလုံး","label.all-time":"အချိန်အစမှအခုထိ","label.analytics":"အန်နလစ်တစ်","label.back":"နောက်သို့","label.bounce-rate":"Bounce နှုန်း","label.browsers":"ဝက်ဘ်ဘရောင်ဇာများ","label.cities":"မြို့များ","label.countries":"နိုင်ငံများ","label.devices":"အသုံးပြုသည့် ကိရိယာများ","label.dismiss":"ပိတ်ပါ","label.events":"အဖြစ်အပျက်များ","label.language":"ဘာသာစကား","label.languages":"ဘာသာစကားများ","label.last-days":"လွန်ခဲ့သော {x} ရက်က","label.last-hours":"လွန်ခဲ့သော {x} နာရီက","label.max":"အများဆုံး","label.more":"နောက်ထပ်","label.none":"မရှိပါ","label.os":"ကွန်ပျူတာလည်ပတ်မှုစနစ်","label.overview":"အပေါ်ယံမြင်ကွင်း","label.pages":"စာမျက်နှာများ","label.query-parameters":"Query parameters (ကွာရီပါရာမီတာများ)","label.realtime":"အချိန်နှင့်တပြေးညီ","label.referrers":"ရည်ညွှန်းမှုများ","label.regions":"ဒေသများ","label.screens":"မြင်ကွင်းများ","label.today":"ယနေ့","label.unknown":"မသိသော","label.views":"ဝင်ရောက်ကြည့်ရှုမှုများ","label.visit-duration":"ဝဘက်ဘ်ဆိုဒ်တွင် ပျမ်းမျှကုန်ဆုံးချိန်","label.visitors":"ဝင်ရောက်ကြည့်ရှုသူများ","message.no-data-available":"ဒေတာ မရှိပါ"},"nb-NO":{"label.all":"Alle","label.all-time":"Noensinne","label.analytics":"Analytics","label.back":"Tilbake","label.bounce-rate":"Avvisningsfrekvens","label.browsers":"Nettlesere","label.cities":"Byer","label.countries":"Land","label.devices":"Enheter","label.dismiss":"Avbryt","label.events":"Hendelser","label.language":"Språk","label.languages":"Språk","label.last-days":"Siste {x} dager","label.last-hours":"Siste {x} timer","label.max":"Maks","label.more":"Mer","label.none":"Ingen","label.os":"OS","label.overview":"Oversikt","label.pages":"Sider","label.query-parameters":"Forespørsel parametere","label.realtime":"Sanntid","label.referrers":"Henvisere","label.regions":"Regioner","label.screens":"Skjermer","label.today":"I dag","label.unknown":"Ukjent","label.views":"Visninger","label.visit-duration":"Gjennomsnittlig besøkstid","label.visitors":"Besøkende","message.no-data-available":"Ingen data tilgjengelig."},"nl-NL":{"label.all":"Alles","label.all-time":"Onbeperkt","label.analytics":"Analytics","label.back":"Terug","label.bounce-rate":"Bouncepercentage","label.browsers":"Browsers","label.cities":"Steden","label.countries":"Landen","label.devices":"Apparaten","label.dismiss":"Negeren","label.events":"Gebeurtenissen","label.language":"Taal","label.languages":"Talen","label.last-days":"Laatste {x} dagen","label.last-hours":"Laatste {x} uur","label.max":"Max","label.more":"Toon meer","label.none":"Geen","label.os":"OS","label.overview":"Overzicht","label.pages":"Pagina's","label.query-parameters":"URL-parameters","label.realtime":"Actueel","label.referrers":"Verwijzers","label.regions":"Regio's","label.screens":"Schermen","label.today":"Vandaag","label.unknown":"Onbekend","label.views":"Weergaven","label.visit-duration":"Gemiddelde bezoektijd","label.visitors":"Bezoekers","message.no-data-available":"Geen gegevens beschikbaar."},"pl-PL":{"label.all":"Wszystkie","label.all-time":"Cały czas","label.analytics":"Analityka","label.back":"Powrót","label.bounce-rate":"Współczynnik odrzuceń","label.browsers":"Przeglądarki","label.cities":"Miasta","label.countries":"Kraje","label.devices":"Urządzenia","label.dismiss":"Odrzuć","label.events":"Zdarzenia","label.language":"Język","label.languages":"Języki","label.last-days":"Ostatnie {x} dni","label.last-hours":"Ostatnie {x} godzin","label.max":"Maks","label.more":"Więcej","label.none":"Brak","label.os":"OS","label.overview":"Przegląd","label.pages":"Strony","label.query-parameters":"Parametry zapytania","label.realtime":"Czas rzeczywisty","label.referrers":"Źródła odsyłające","label.regions":"Regiony","label.screens":"Ekrany","label.today":"Dzisiaj","label.unknown":"Nieznany","label.views":"Wyświetlenia","label.visit-duration":"Średni czas wizyty","label.visitors":"Odwiedzający","message.no-data-available":"Brak dostępnych danych."},"pt-BR":{"label.all":"Todos","label.all-time":"Todos os períodos","label.analytics":"Análise","label.back":"Voltar","label.bounce-rate":"Taxa de rejeição","label.browsers":"Navegadores","label.cities":"Cidades","label.countries":"Países","label.devices":"Dispositivos","label.dismiss":"Fechar","label.events":"Tipos de eventos","label.language":"Idioma","label.languages":"Idiomas","label.last-days":"Últimos {x} dias","label.last-hours":"Últimas {x} horas","label.max":"Máximo","label.more":"Mais","label.none":"Nenhum","label.os":"Sistema operacional","label.overview":"Visão geral","label.pages":"Páginas","label.query-parameters":"Parâmetros da consulta","label.realtime":"Tempo real","label.referrers":"Referências","label.regions":"Estados","label.screens":"Tamanhos de tela","label.today":"Hoje","label.unknown":"Desconhecido","label.views":"Visualizações","label.visit-duration":"Tempo médio de visita","label.visitors":"Visitantes","message.no-data-available":"Não há dados disponíveis."},"pt-PT":{"label.all":"Todos","label.all-time":"Todo o tempo","label.analytics":"Analytics","label.back":"Voltar","label.bounce-rate":"Taxa de rejeição","label.browsers":"Navegadores","label.cities":"Cities","label.countries":"Países","label.devices":"Dispositivos","label.dismiss":"Ignorar","label.events":"Eventos","label.language":"Língua","label.languages":"Línguas","label.last-days":"Últimos {x} dias","label.last-hours":"Últimas {x} horas","label.max":"Max","label.more":"Mais","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"Páginas","label.query-parameters":"Query parameters","label.realtime":"Tempo real","label.referrers":"Referenciadores","label.regions":"Regions","label.screens":"Screens","label.today":"Hoje","label.unknown":"Desconhecido","label.views":"Visualizações","label.visit-duration":"Tempo médio de visita","label.visitors":"Visitantes","message.no-data-available":"Sem dados disponíveis."},"ro-RO":{"label.all":"Toate","label.all-time":"Pentru tot timpul","label.analytics":"Analytics","label.back":"Înapoi","label.bounce-rate":"Rata de respingere","label.browsers":"Browsere","label.cities":"Orașe","label.countries":"Țări","label.devices":"Dispozitive","label.dismiss":"Renunță","label.events":"Evenimente","label.language":"Limbă","label.languages":"Limbi","label.last-days":"Ultimele {x} zile","label.last-hours":"Ultimele {x} ore","label.max":"Max","label.more":"Mai mult","label.none":"Niciunul","label.os":"OS","label.overview":"Vedere de ansamblu","label.pages":"Pagini","label.query-parameters":"Parametri de interogare","label.realtime":"Timp real","label.referrers":"Site-uri de proveniență","label.regions":"Regiuni","label.screens":"Ecrane","label.today":"Astăzi","label.unknown":"Necunoscut","label.views":"Vizualizări","label.visit-duration":"Timp mediu de vizitare","label.visitors":"Vizitatori","message.no-data-available":"Nicio informație disponibilă."},"ru-RU":{"label.all":"Все","label.all-time":"Все время","label.analytics":"Аналитика","label.back":"Назад","label.bounce-rate":"Отказы","label.browsers":"Браузеры","label.cities":"Города","label.countries":"Страны","label.devices":"Устройства","label.dismiss":"Отклонить","label.events":"События","label.language":"Язык","label.languages":"Языки","label.last-days":"Последние {x} дней","label.last-hours":"Последние {x} часа","label.max":"Максимум","label.more":"Больше","label.none":"Не указано","label.os":"OS","label.overview":"Обзор","label.pages":"Страницы","label.query-parameters":"Параметры запроса","label.realtime":"Реальное время","label.referrers":"Источники","label.regions":"Регионы","label.screens":"Экраны","label.today":"Сегодня","label.unknown":"Неизвестно","label.views":"Просмотры","label.visit-duration":"Среднее время посещения","label.visitors":"Посетители","message.no-data-available":"Нет данных."},"si-LK":{"label.all":"සියල්ල","label.all-time":"හැම වෙලාවෙම","label.analytics":"Analytics","label.back":"ආපසු","label.bounce-rate":"Bounce rate","label.browsers":"Browsers","label.cities":"Cities","label.countries":"Countries","label.devices":"Devices","label.dismiss":"මගහරින්න","label.events":"Events","label.language":"භාෂාව","label.languages":"Languages","label.last-days":"අන්තිම {x} දින","label.last-hours":"අන්තිම {x} පැය","label.max":"Max","label.more":"තවත්","label.none":"කිසිවක් නැත","label.os":"OS","label.overview":"Overview","label.pages":"Pages","label.query-parameters":"Query parameters","label.realtime":"තත්ය කාල","label.referrers":"Referrers","label.regions":"Regions","label.screens":"Screens","label.today":"අද","label.unknown":"නොදනී","label.views":"Views","label.visit-duration":"Visit duration","label.visitors":"Visitors","message.no-data-available":"පෙන්වීමට දත්ත නොමැත."},"sk-SK":{"label.all":"Všetko","label.all-time":"All time","label.analytics":"Analytics","label.back":"Späť","label.bounce-rate":"Okamžité opustenie","label.browsers":"Prehliadač","label.cities":"Cities","label.countries":"Zem","label.devices":"Zariadenie","label.dismiss":"Odísť","label.events":"Udalosti","label.language":"Language","label.languages":"Languages","label.last-days":"Posledných {x} dní","label.last-hours":"Posledných {x} hodín","label.max":"Max","label.more":"Viac","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"Stránky","label.query-parameters":"Query parameters","label.realtime":"Aktuálne","label.referrers":"Odkazy","label.regions":"Regions","label.screens":"Screens","label.today":"Dnes","label.unknown":"Neznámý","label.views":"Zobrazení","label.visit-duration":"Priemerný čas návštevy","label.visitors":"Návštevy","message.no-data-available":"Žiadne data."},"sl-SI":{"label.all":"Vsi","label.all-time":"Ves čas","label.analytics":"Analitika","label.back":"Nazaj","label.bounce-rate":"Odbojna stopnja","label.browsers":"Brskalniki","label.cities":"Mesta","label.countries":"Države","label.devices":"Naprave","label.dismiss":"Prezri","label.events":"Dogodki","label.language":"Jezik","label.languages":"Jeziki","label.last-days":"Zadnjih {x} dni","label.last-hours":"Zadnjih {x} ur","label.max":"Največ","label.more":"Več","label.none":"Brez","label.os":"OS","label.overview":"Pregled","label.pages":"Strani","label.query-parameters":"Parametri poizvedbe","label.realtime":"V živo","label.referrers":"Viri","label.regions":"Regije","label.screens":"Zasloni","label.today":"Danes","label.unknown":"Neznano","label.views":"Obiski","label.visit-duration":"Povprečni čas obiska","label.visitors":"Obiskovalci","message.no-data-available":"Podatki niso na voljo."},"sv-SE":{"label.all":"Alla","label.all-time":"Sedan början","label.analytics":"Webbplats Analys","label.back":"Tillbaka","label.bounce-rate":"Avvisningsfrekvens","label.browsers":"Webbläsare","label.cities":"Städer","label.countries":"Länder","label.devices":"Enheter","label.dismiss":"Avbryt","label.events":"Händelser","label.language":"Språk","label.languages":"Språk","label.last-days":"Senaste {x} dagarna","label.last-hours":"Senaste {x} timmarna","label.max":"Max","label.more":"Mer","label.none":"Inga","label.os":"Operativsystem","label.overview":"Översikt","label.pages":"Sidor","label.query-parameters":"Frågeparametrar","label.realtime":"Realtid","label.referrers":"Hänvisare","label.regions":"Regioner","label.screens":"Upplösning","label.today":"Idag","label.unknown":"Okänt","label.views":"Visningar","label.visit-duration":"Genomsnittlig besökstid","label.visitors":"Besökare","message.no-data-available":"Ingen data tillgänglig."},"ta-IN":{"label.all":"எல்லாம்","label.all-time":"All time","label.analytics":"Analytics","label.back":"பின்னால்","label.bounce-rate":"துள்ளல் விகிதம்","label.browsers":"உலாவிகள்","label.cities":"Cities","label.countries":"நாடுகள்","label.devices":"சாதனங்கள்","label.dismiss":"நீக்கு","label.events":"நிகழ்வுகள்","label.language":"Language","label.languages":"Languages","label.last-days":"முந்தைய {x} நாட்கள்","label.last-hours":"முந்தைய {x} மணி","label.max":"Max","label.more":"மேலும்","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"பக்கங்கள்","label.query-parameters":"Query parameters","label.realtime":"தற்போதைய","label.referrers":"குறிப்பிடுவோர்","label.regions":"Regions","label.screens":"Screens","label.today":"இன்று","label.unknown":"தெரியாத","label.views":"பார்வைகள்","label.visit-duration":"சராசரி வருகை நேரம்","label.visitors":"பார்வையாளர்கள்","message.no-data-available":"தரவு எதுவும் கிடைக்கவில்லை."},"th-TH":{"label.all":"ทั้งหมด","label.all-time":"ทุกช่วงเวลา","label.analytics":"Analytics","label.back":"ย้อนกลับ","label.bounce-rate":"อัตราตีกลับ","label.browsers":"เบราว์เซอร์","label.cities":"Cities","label.countries":"ประเทศ","label.devices":"อุปกรณ์","label.dismiss":"ยกเลิก","label.events":"เหตุการณ์","label.language":"ภาษา","label.languages":"ภาษา","label.last-days":"{x} วันที่ผ่านมา","label.last-hours":"{x} ชั่วโมงที่ผ่านมา","label.max":"Max","label.more":"เพิ่มเติม","label.none":"ไม่ได้กำหนด","label.os":"OS","label.overview":"Overview","label.pages":"หน้าเพจ","label.query-parameters":"Query parameters","label.realtime":"เรียลไทม์","label.referrers":"แหล่งที่มา","label.regions":"Regions","label.screens":"ขนาดหน้าจอ","label.today":"วันนี้","label.unknown":"ไม่รู้จัก","label.views":"การเข้าชม","label.visit-duration":"ระยะเวลาเข้าชมเฉลี่ย","label.visitors":"ผู้เข้าชม","message.no-data-available":"ไม่มีข้อมูล."},"tr-TR":{"label.all":"Tümü","label.all-time":"Tüm zamanlar","label.analytics":"Analitik","label.back":"Geri","label.bounce-rate":"Tek sayfa ziyaret oranı","label.browsers":"Tarayıcılar","label.cities":"Şehirler","label.countries":"Ülkeler","label.devices":"Cihazlar","label.dismiss":"Reddet","label.events":"Olaylar","label.language":"Dil","label.languages":"Diller","label.last-days":"Son {x} gün","label.last-hours":"Son {x} saat","label.max":"Max","label.more":"Detaylı göster","label.none":"Yok","label.os":"OS","label.overview":"Genel bakış","label.pages":"Sayfalar","label.query-parameters":"Sorgu parametreleri","label.realtime":"Gerçek Zamanlı","label.referrers":"Yönlendirenler","label.regions":"Bölgeler","label.screens":"Ekranlar","label.today":"Bugün","label.unknown":"Bilinmeyen","label.views":"Görüntüleme","label.visit-duration":"Ortalama ziyaret süresi","label.visitors":"Ziyaretçi","message.no-data-available":"Henüz hiç veri yok."},"uk-UA":{"label.all":"Всі","label.all-time":"Весь час","label.analytics":"Аналітика","label.back":"Назад","label.bounce-rate":"Показник відмов","label.browsers":"Браузери","label.cities":"Міста","label.countries":"Країни","label.devices":"Пристрої","label.dismiss":"Відхилити","label.events":"Події","label.language":"Мова","label.languages":"Мови","label.last-days":"Останні {x} днів","label.last-hours":"Останні {x} годин","label.max":"Макс.","label.more":"Більше","label.none":"Нічого","label.os":"ОС","label.overview":"Огляд","label.pages":"Сторінки","label.query-parameters":"Параметри запиту","label.realtime":"У реальному часі","label.referrers":"Джерела","label.regions":"Регіони","label.screens":"Екрани","label.today":"Сьогодні","label.unknown":"Невідомо","label.views":"Перегляди","label.visit-duration":"Visit duration","label.visitors":"Відвідувачі","message.no-data-available":"Немає даних."},"ur-PK":{"label.all":"تمام","label.all-time":"تمام وقت","label.analytics":"Analytics","label.back":"پیچھے","label.bounce-rate":"اچھال کی شرح","label.browsers":"براؤزرز","label.cities":"Cities","label.countries":"ممالک","label.devices":"آلات","label.dismiss":"مسترد کریں","label.events":"واقعات","label.language":"Language","label.languages":"زبانیں","label.last-days":"پچھلے {x} دن","label.last-hours":"پچھلے {x} گھنٹے","label.max":"Max","label.more":"مزید","label.none":"None","label.os":"OS","label.overview":"Overview","label.pages":"صفحات","label.query-parameters":"Query parameters","label.realtime":"براہ راست","label.referrers":"بھیجنے والے","label.regions":"Regions","label.screens":"Screens","label.today":"آج","label.unknown":"نامعلوم","label.views":"مناظر","label.visit-duration":"وزٹ کا اوسط وقت","label.visitors":"زائرین","message.no-data-available":"مواد موجود نہیں ہے."},"vi-VN":{"label.all":"Tất cả","label.all-time":"Toàn thời gian","label.analytics":"Phân tích","label.back":"Quay lại","label.bounce-rate":"Tỷ lệ thoát trang","label.browsers":"Các trình duyệt","label.cities":"Các thành phố","label.countries":"Các quốc gia","label.devices":"Các thiết bị","label.dismiss":"Bỏ qua","label.events":"Các sự kiện","label.language":"Ngôn ngữ","label.languages":"Các ngôn ngữ","label.last-days":"{x} ngày gần nhất","label.last-hours":"{x} giờ gần nhất","label.max":"Tối đa","label.more":"Thêm","label.none":"Không","label.os":"Hệ điều hành","label.overview":"Tổng quan","label.pages":"Các trang","label.query-parameters":"Tham số truy vấn","label.realtime":"Thời gian thực","label.referrers":"Các nguồn giới thiệu","label.regions":"Các vùng","label.screens":"Màn hình","label.today":"Hôm nay","label.unknown":"Không rõ","label.views":"Lượt xem","label.visit-duration":"Thời lượng truy cập","label.visitors":"Khách truy cập","message.no-data-available":"Không có dữ liệu."},"zh-CN":{"label.all":"所有","label.all-time":"所有时间段","label.analytics":"分析","label.back":"返回","label.bounce-rate":"跳出率","label.browsers":"浏览器","label.cities":"市/县","label.countries":"国家/地区","label.devices":"设备","label.dismiss":"关闭","label.events":"行为类别","label.language":"语言","label.languages":"语言","label.last-days":"最近 {x} 天","label.last-hours":"最近 {x} 小时","label.max":"最大","label.more":"更多","label.none":"无","label.os":"操作系统","label.overview":"概览","label.pages":"网页","label.query-parameters":"查询参数","label.realtime":"实时","label.referrers":"来源域名","label.regions":"州/省","label.screens":"屏幕尺寸","label.today":"今天","label.unknown":"未知","label.views":"浏览量","label.visit-duration":"平均访问时长","label.visitors":"访客","message.no-data-available":"暂无数据。"},"zh-TW":{"label.all":"全部","label.all-time":"所有時間","label.analytics":"分析","label.back":"返回","label.bounce-rate":"跳出率","label.browsers":"瀏覽器","label.cities":"城市","label.countries":"國家","label.devices":"裝置","label.dismiss":"關閉","label.events":"事件","label.language":"語言","label.languages":"語言","label.last-days":"最近 {x} 天","label.last-hours":"最近 {x} 小時","label.max":"最大值","label.more":"更多","label.none":"無","label.os":"作業系統","label.overview":"總覽","label.pages":"網頁","label.query-parameters":"查詢參數","label.realtime":"即時","label.referrers":"參照來源","label.regions":"地區","label.screens":"螢幕","label.today":"今天","label.unknown":"未知","label.views":"瀏覽次數","label.visit-duration":"造訪時間","label.visitors":"訪客","message.no-data-available":"沒有可用的資料。"}};
+var STAT_LANG_CODES = Object.keys(UMAMI_I18N);
 var _statLangSaved = localStorage.getItem('qStatUiLang');
 var STAT = {
   range: '30d',
-  lang: STAT_LANG_CODES.indexOf(_statLangSaved) >= 0 ? _statLangSaved : 'zh',
+  lang: STAT_LANG_CODES.indexOf(_statLangSaved) >= 0 ? _statLangSaved : 'zh-CN',
   filters: { referrer: '' },
   drill: { country: '', region: '' },
   drillData: null,
@@ -1558,112 +1562,77 @@ var STAT = {
   cache: null,
   freeze: null
 };
-var STAT_RANGES = [['today', 'rangeToday'], ['24h', 'range24h'], ['7d', 'range7d'],
-  ['30d', 'range30d'], ['90d', 'range90d'], ['all', 'rangeAll']];
-var STAT_I18N = {
-  zh: {
-    pageTitle: '访客统计',
-    pageDesc: '数据来自 umami 分享接口 · 页内直连渲染，非 iframe',
-    kpiOnline: '30 分钟在线', kpiTodayUv: '今日 UV', kpiVisitors: '访客', kpiPageviews: '浏览量',
-    kpiBounce: '跳出率', kpiAvgTime: '平均访问时间',
-    traffic: '访问趋势', rangeToday: '今日', range24h: '24 小时', range7d: '7 天',
-    range30d: '30 天', range90d: '90 天', rangeAll: '全部',
-    srcAll: '来源：全部', srcChip: '来源', uiLang: '界面语言', peak: '峰值',
-    unitHour: '每小时访问量', unitDay: '每天访问量', unitWeek: '每周访问量', unitMonth: '每月访问量',
-    cardPages: '网页', cardReferrer: '来源域名', cardBrowser: '浏览器', cardOs: '操作系统',
-    cardDevice: '设备', cardCountry: '国家/地区', cardRegion: '州/省', cardCity: '市/县',
-    cardLang: '语言', cardScreen: '屏幕尺寸', cardQuery: '查询参数', cardEvent: '行为类别',
-    more: 'More', less: '收起', noData: '暂无数据', direct: '直接访问', unknown: '未知', back: '返回',
-    tip: 'umami 分享接口直连渲染 · 非 iframe（分享页带 X-Frame-Options，浏览器禁止外站嵌入）',
-    errTip: 'umami 取数失败（网络 / token 失效）· 落地时回退为「—」'
-  },
-  'zh-TW': {
-    pageTitle: '訪客統計',
-    pageDesc: '資料來自 umami 分享介面 · 頁內直連渲染，非 iframe',
-    kpiOnline: '30 分鐘在線', kpiTodayUv: '今日 UV', kpiVisitors: '訪客', kpiPageviews: '瀏覽量',
-    kpiBounce: '跳出率', kpiAvgTime: '平均訪問時間',
-    traffic: '訪問趨勢', rangeToday: '今日', range24h: '24 小時', range7d: '7 天',
-    range30d: '30 天', range90d: '90 天', rangeAll: '全部',
-    srcAll: '來源：全部', srcChip: '來源', uiLang: '介面語言', peak: '峰值',
-    unitHour: '每小時瀏覽量', unitDay: '每天瀏覽量', unitWeek: '每週瀏覽量', unitMonth: '每月瀏覽量',
-    cardPages: '網頁', cardReferrer: '來源網域', cardBrowser: '瀏覽器', cardOs: '作業系統',
-    cardDevice: '裝置', cardCountry: '國家/地區', cardRegion: '州/省', cardCity: '市/縣',
-    cardLang: '語言', cardScreen: '螢幕尺寸', cardQuery: '查詢參數', cardEvent: '行為類別',
-    more: '更多', less: '收起', noData: '暫無資料', direct: '直接訪問', unknown: '未知', back: '返回',
-    tip: 'umami 分享介面直連渲染 · 非 iframe（分享頁帶 X-Frame-Options，瀏覽器禁止外站嵌入）',
-    errTip: 'umami 取數失敗（網路 / token 失效）· 落地時回退為「—」'
-  },
-  en: {
-    pageTitle: 'Analytics',
-    pageDesc: 'Rendered in-page from the umami share API · no iframe',
-    kpiOnline: 'Active (30 min)', kpiTodayUv: 'Today UV', kpiVisitors: 'Visitors', kpiPageviews: 'Pageviews',
-    kpiBounce: 'Bounce rate', kpiAvgTime: 'Avg. visit time',
-    traffic: 'Traffic', rangeToday: 'Today', range24h: '24h', range7d: '7 days',
-    range30d: '30 days', range90d: '90 days', rangeAll: 'All',
-    srcAll: 'All sources', srcChip: 'Source', uiLang: 'Language', peak: 'Peak',
-    unitHour: 'views per hour', unitDay: 'views per day', unitWeek: 'views per week', unitMonth: 'views per month',
-    cardPages: 'Pages', cardReferrer: 'Referrers', cardBrowser: 'Browsers', cardOs: 'Operating systems',
-    cardDevice: 'Devices', cardCountry: 'Countries', cardRegion: 'Regions', cardCity: 'Cities',
-    cardLang: 'Languages', cardScreen: 'Screen sizes', cardQuery: 'Query params', cardEvent: 'Events',
-    more: 'More', less: 'Less', noData: 'No data', direct: 'Direct', unknown: 'Unknown', back: 'Back',
-    tip: 'Rendered from the umami share API · not an iframe',
-    errTip: 'umami request failed (network / token) · falls back to —'
-  },
-  ja: {
-    pageTitle: 'アクセス解析',
-    pageDesc: 'umami 共有 API からページ内で描画 · iframe なし',
-    kpiOnline: '30分間のオンライン', kpiTodayUv: '今日のUV', kpiVisitors: '訪問者', kpiPageviews: 'ページビュー',
-    kpiBounce: '直帰率', kpiAvgTime: '平均滞在時間',
-    traffic: 'アクセス推移', rangeToday: '今日', range24h: '24時間', range7d: '7日間',
-    range30d: '30日間', range90d: '90日間', rangeAll: 'すべて',
-    srcAll: '参照元：すべて', srcChip: '参照元', uiLang: '表示言語', peak: 'ピーク',
-    unitHour: '1時間あたりのPV', unitDay: '1日あたりのPV', unitWeek: '1週間あたりのPV', unitMonth: '1か月あたりのPV',
-    cardPages: 'ページ', cardReferrer: '参照元ドメイン', cardBrowser: 'ブラウザ', cardOs: 'OS',
-    cardDevice: 'デバイス', cardCountry: '国・地域', cardRegion: '都道府県・州', cardCity: '市区町村',
-    cardLang: '言語', cardScreen: '画面サイズ', cardQuery: 'クエリパラメータ', cardEvent: 'イベント',
-    more: 'もっと見る', less: '閉じる', noData: 'データなし', direct: 'ダイレクト', unknown: '不明', back: '戻る',
-    tip: 'umami 共有 API から直接描画 · iframe ではありません',
-    errTip: 'umami の取得に失敗（ネットワーク / トークン）· 「—」にフォールバック'
-  }
-};
-function t(k) {
-  var d = STAT_I18N[STAT.lang] || STAT_I18N.zh;
-  return d[k] || STAT_I18N.zh[k] || k;
+/* 时间段照官方键组合：今天 / 最近 N 小时 / 最近 N 天 / 所有时间段 */
+var STAT_RANGES = [['today', 'label.today'], ['24h', 'label.last-hours', 24], ['7d', 'label.last-days', 7],
+  ['30d', 'label.last-days', 30], ['90d', 'label.last-days', 90], ['all', 'label.all-time']];
+/* 语言面板每格写该语言的自称（原生就是这么列的），用 Intl 现算，不手抄 */
+var _langNameCache = {};
+function statLangName(code) {
+  if (_langNameCache[code]) return _langNameCache[code];
+  var n = code;
+  try {
+    n = new Intl.DisplayNames([code], { type: 'language' }).of(code.split('-')[0]) || code;
+  } catch (e) { n = code; }
+  _langNameCache[code] = n;
+  return n;
+}
+/* 官方语言包缺键回退 en-US，再缺回退键名；{x} 走插值 */
+function t(k, vars) {
+  var d = UMAMI_I18N[STAT.lang] || {};
+  var e = UMAMI_I18N['en-US'] || {};
+  var s = d[k] != null ? d[k] : (e[k] != null ? e[k] : k);
+  if (!vars) return s;
+  return String(s).replace(/\{(\w+)\}/g, function (m, g) { return vars[g] != null ? vars[g] : m; });
+}
+/* 国家/地区：本地化名称 + 国旗，与 umami 原生一致（Intl.DisplayNames + 区域指示符） */
+function statCountryName(code, lang) {
+  if (!code) return '(' + t('label.unknown') + ')';
+  var n = code;
+  try { n = new Intl.DisplayNames([lang || STAT.lang], { type: 'region' }).of(code) || code; } catch (e) { n = code; }
+  return n;
+}
+function statFlag(code) {
+  if (!code || !/^[A-Za-z]{2}$/.test(code)) return '';
+  return code.toUpperCase().replace(/./g, function (c) {
+    return String.fromCodePoint(0x1f1e6 + c.charCodeAt(0) - 65);
+  });
 }
 
 function pageStat() {
   var rs = STAT_RANGES.map(function (r) {
-    return '<button data-range="' + r[0] + '"' + (r[0] === STAT.range ? ' class="on"' : '') + '>' + t(r[1]) + '</button>';
+    return '<button data-range="' + r[0] + '"' + (r[0] === STAT.range ? ' class="on"' : '') + '>'
+      + (r[2] != null ? t(r[1], { x: r[2] }) : t(r[1])) + '</button>';
   }).join('');
   var chips = '';
-  if (STAT.filters.referrer) chips += '<span class="q-fchip">' + t('srcChip') + ' ' + esc(STAT.filters.referrer) + '</span>';
-  var langs = STAT_LANGS.map(function (l) {
-    return '<button type="button" data-lang="' + l[0] + '"' + (l[0] === STAT.lang ? ' class="on"' : '') + '>' + l[1] + '</button>';
+  if (STAT.filters.referrer) chips += '<span class="q-fchip">' + t('label.referrers') + ' ' + esc(STAT.filters.referrer) + '</span>';
+  var langs = STAT_LANG_CODES.map(function (code) {
+    return '<button type="button" data-lang="' + code + '"' + (code === STAT.lang ? ' class="on"' : '')
+      + ' title="' + esc(code) + '">' + esc(statLangName(code)) + '</button>';
   }).join('');
   function card(title, tag, id, extra) {
     return '<section class="q-panel q-morePanel"><div class="q-h"><h2><em>// ' + tag + '</em>'
       + '<span id="' + id + 'Title">' + title + '</span>' + (extra || '') + '</h2></div>'
       + '<div class="q-rank" id="' + id + '"></div>'
-      + '<button class="q-more" type="button" data-more="' + id + '">' + t('more') + '</button></section>';
+      + '<button class="q-more" type="button" data-more="' + id + '">' + t('label.more') + '</button></section>';
   }
-  var geoBack = '<button class="q-back" id="qGeoBack" type="button" data-geoback="1">← ' + t('back') + '</button>';
+  var geoBack = '<button class="q-back" id="qGeoBack" type="button" data-geoback="1">← ' + t('label.back') + '</button>';
   return '<div class="q-stat">'
     + '<div class="row">'
-    + '<div class="num"><b data-s="act">—</b><span>' + t('kpiOnline') + ' · ' + t('kpiTodayUv') + ' <em data-s="tuv">—</em></span></div>'
-    + '<div class="num"><b data-s="uv">—</b><span>' + t('kpiVisitors') + '</span></div>'
-    + '<div class="num"><b data-s="pv">—</b><span>' + t('kpiPageviews') + '</span></div>'
-    + '<div class="num"><b data-s="bounce">—</b><span>' + t('kpiBounce') + '</span></div>'
-    + '<div class="num"><b data-s="avg">—</b><span>' + t('kpiAvgTime') + '</span></div>'
+    + '<div class="num"><b data-s="act">—</b><span>' + t('label.realtime') + ' · ' + t('label.today') + ' UV' + ' <em data-s="tuv">—</em></span></div>'
+    + '<div class="num"><b data-s="uv">—</b><span>' + t('label.visitors') + '</span></div>'
+    + '<div class="num"><b data-s="pv">—</b><span>' + t('label.views') + '</span></div>'
+    + '<div class="num"><b data-s="bounce">—</b><span>' + t('label.bounce-rate') + '</span></div>'
+    + '<div class="num"><b data-s="avg">—</b><span>' + t('label.visit-duration') + '</span></div>'
     + '</div>'
     + '<section class="q-panel q-statPanel">'
-    + '<div class="q-h"><h2><em>// traffic</em>' + t('traffic') + '</h2></div>'
+    + '<div class="q-h"><h2><em>// traffic</em>' + t('label.overview') + '</h2></div>'
     + '<div class="q-statTools">'
     + '<div class="q-statRange">' + rs + '</div>'
     + '<div class="q-statFilters">'
-    + '<select class="q-sel" id="qStatRefSel" aria-label="' + t('srcAll') + '"><option value="">' + t('srcAll') + '</option></select>'
+    + '<select class="q-sel" id="qStatRefSel" aria-label="' + t('label.all') + '"><option value="">' + t('label.all') + '</option></select>'
     + chips
     + '<div class="q-langWrap">'
-    + '<button class="q-globe" id="qGlobeBtn" type="button" aria-label="' + t('uiLang') + '" title="' + t('uiLang') + '">'
+    + '<button class="q-globe" id="qGlobeBtn" type="button" aria-label="' + t('label.language') + '" title="' + t('label.language') + '">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">'
     + '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18"/></svg></button>'
     + '<div class="q-langPop" id="qLangPop">' + langs + '</div></div>'
@@ -1673,20 +1642,19 @@ function pageStat() {
     + '<div class="q-barAxis"><span id="qStatFrom">—</span><span id="qStatTo">—</span></div>'
     + '</section>'
     + '<div class="q-statGrid">'
-    + card(t('cardPages'), 'pages', 'qStatPages')
-    + card(t('cardReferrer'), 'source', 'qStatRef')
-    + card(t('cardBrowser'), 'browser', 'qStatBrowser')
-    + card(t('cardOs'), 'os', 'qStatOs')
-    + card(t('cardDevice'), 'device', 'qStatDevice')
-    + card(t('cardCountry'), 'geo', 'qStatGeo', geoBack)
-    + card(t('cardRegion'), 'region', 'qStatRegion')
-    + card(t('cardCity'), 'city', 'qStatCity')
-    + card(t('cardLang'), 'lang', 'qStatLang')
-    + card(t('cardScreen'), 'screen', 'qStatScreen')
-    + card(t('cardQuery'), 'query', 'qStatQuery')
-    + card(t('cardEvent'), 'event', 'qStatEvent')
+    + card(t('label.pages'), 'pages', 'qStatPages')
+    + card(t('label.referrers'), 'source', 'qStatRef')
+    + card(t('label.browsers'), 'browser', 'qStatBrowser')
+    + card(t('label.os'), 'os', 'qStatOs')
+    + card(t('label.devices'), 'device', 'qStatDevice')
+    + card(t('label.countries'), 'geo', 'qStatGeo', geoBack)
+    + card(t('label.regions'), 'region', 'qStatRegion')
+    + card(t('label.cities'), 'city', 'qStatCity')
+    + card(t('label.languages'), 'lang', 'qStatLang')
+    + card(t('label.screens'), 'screen', 'qStatScreen')
+    + card(t('label.query-parameters'), 'query', 'qStatQuery')
+    + card(t('label.events'), 'event', 'qStatEvent')
     + '</div>'
-    + '<div class="q-tip">' + t('tip') + '</div>'
     + '</div>';
 }
 
@@ -1724,14 +1692,14 @@ function statRank(id, rows, fmt, attrFn) {
   var box = document.getElementById(id);
   if (!box) return;
   if (!rows || !rows.length) {
-    box.innerHTML = '<div><span>' + t('noData') + '</span><em>0</em></div>';
+    box.innerHTML = '<div><span>' + t('message.no-data-available') + '</span><em>0</em></div>';
     return;
   }
   /* v2 的 url 维度不吃 limit（固定回 20 条），这里统一按 20 条渲染，超高的靠 More 展开卡内滚动 */
   /* 空值在 v2 里会拆成 null 与 ''` 两条（地区维度尤其明显），显示名相同就并成一行，避免「未知」重复出现 */
   var seen = {}, arr = [];
   rows.slice(0, 40).forEach(function (r) {
-    var name = fmt ? fmt(r.x) : ((r.x == null || r.x === '') ? t('unknown') : r.x);
+    var name = fmt ? fmt(r.x) : ((r.x == null || r.x === '') ? t('label.unknown') : r.x);
     if (seen[name]) { seen[name].y += (r.y | 0); return; }
     var o = { x: r.x, y: r.y | 0, name: name };
     seen[name] = o;
@@ -1749,7 +1717,7 @@ function statRank(id, rows, fmt, attrFn) {
 function statFillSel(id, rows, cur) {
   var s = document.getElementById(id);
   if (!s) return;
-  var opts = ['<option value="">' + t('srcAll') + '</option>'];
+  var opts = ['<option value="">' + t('label.all') + '</option>'];
   var seen = {};
   (rows || []).forEach(function (r) {
     if (r.x == null || seen[r.x]) return;
@@ -1761,6 +1729,14 @@ function statFillSel(id, rows, cur) {
   s.innerHTML = opts.join('');
 }
 /* 折线 + 面积。柱状在 30/90 天这种点数下会糊成一片，折线更好读 */
+/* 当前时间段的显示文案（趋势右上角），用官方键 + 插值 */
+function statRangeLabel() {
+  for (var i = 0; i < STAT_RANGES.length; i++) {
+    var r = STAT_RANGES[i];
+    if (r[0] === STAT.range) return r[2] != null ? t(r[1], { x: r[2] }) : t(r[1]);
+  }
+  return '';
+}
 function statTrend(series, unitTxt, axisMode) {
   var svg = document.getElementById('qStatTrend');
   if (!svg) return;
@@ -1803,7 +1779,7 @@ function statTrend(series, unitTxt, axisMode) {
   if (from) from.textContent = statFmtX(series[0].x, axisMode);
   if (to) to.textContent = statFmtX(series[n - 1].x, axisMode);
   var peak = document.getElementById('qStatPeak');
-  if (peak) peak.textContent = t('peak') + ' ' + series[pk].y + ' · ' + statFmtX(series[pk].x, axisMode);
+  if (peak) peak.textContent = t('label.max') + ' ' + series[pk].y + ' · ' + statFmtX(series[pk].x, axisMode);
   var u = document.getElementById('qStatUnit');
   if (u) u.textContent = unitTxt;
 }
@@ -1830,17 +1806,17 @@ function paintStat(snap) {
   var series = ((a[1] && a[1].pageviews) || []).slice().sort(function (x, y) {
     return x.x < y.x ? -1 : (x.x > y.x ? 1 : 0);
   });
-  var unitTxt = unit === 'hour' ? t('unitHour') : t('unitDay');
+  var unitTxt = statRangeLabel();
   var axisMode = unit === 'hour' ? 'hour' : 'day';
   if (unit !== 'hour' && series.length > 1) {
     var gap = Math.round((Date.parse(series[1].x) - Date.parse(series[0].x)) / 86400000);
-    if (gap >= 27) { unitTxt = t('unitMonth'); axisMode = 'month'; }
-    else if (gap >= 6) { unitTxt = t('unitWeek'); axisMode = 'week'; }
+    if (gap >= 27) { axisMode = 'month'; }
+    else if (gap >= 6) { axisMode = 'week'; }
   }
   statTrend(series, unitTxt, axisMode);
 
   statRank('qStatPages', a[2], function (x) { return x || '/'; });
-  statRank('qStatRef', a[3], function (x) { return (x == null || x === '') ? t('direct') : x; });
+  statRank('qStatRef', a[3], function (x) { return (x == null || x === '') ? t('label.none') : x; });
   statRank('qStatBrowser', a[4]);
   statRank('qStatOs', a[5]);
   statRank('qStatDevice', a[6]);
@@ -1866,18 +1842,22 @@ function statGeoPaint() {
   var lv = statGeoLevel();
   var rows = null, scope = '';
   if (lv === 'country') {
-    title.textContent = t('cardCountry');
+    title.textContent = t('label.countries');
     rows = (STAT.cache && STAT.cache.a && STAT.cache.a[7]) || [];
   } else {
-    if (lv === 'region') { title.textContent = t('cardRegion'); scope = STAT.drill.country; }
-    else { title.textContent = t('cardCity'); scope = STAT.drill.country + ' / ' + STAT.drill.region; }
+    if (lv === 'region') { title.textContent = t('label.regions'); scope = statCountryName(STAT.drill.country); }
+    else { title.textContent = t('label.cities'); scope = statCountryName(STAT.drill.country) + ' / ' + STAT.drill.region; }
     var d = STAT.drillData;
     rows = (d && d.level === lv && d.country === STAT.drill.country && (d.region || '') === STAT.drill.region)
       ? d.rows : [];
   }
   if (scope) title.textContent += ' · ' + scope;
   if (back) back.classList.toggle('on', lv !== 'country');
-  statRank('qStatGeo', rows, null, function (r) {
+  /* 国家名走 Intl 本地化，前面挂国旗（原生同一做法） */
+  statRank('qStatGeo', rows, function (x) {
+    var f = statFlag(x);
+    return (f ? f + ' ' : '') + statCountryName(x);
+  }, function (r) {
     return r.x ? ' class="go" data-geo="' + esc(r.x) + '"' : '';
   });
 }
@@ -1960,10 +1940,10 @@ function loadStat() {
     STAT.cache = snap;
     paintStat(snap);
   }).catch(function () {
-    var tip = document.querySelector('.q-stat .q-tip');
-    if (tip) tip.textContent = STAT.lang === 'en'
-      ? 'umami request failed (network / token) · falls back to —'
-      : 'umami 取数失败（网络 / token 失效）· 落地时回退为「—」';
+    /* 取数失败时把每张卡压成「暂无数据」，不再另加一行自造提示 */
+    document.querySelectorAll('.q-statGrid .q-rank').forEach(function (box) {
+      box.innerHTML = '<div><span>' + t('message.no-data-available') + '</span><em>0</em></div>';
+    });
   });
 }
 
@@ -1973,7 +1953,7 @@ function syncMore() {
     var box = p.querySelector('.q-rank'), btn = p.querySelector('.q-more');
     if (!box || !btn) return;
     p.classList.remove('open');
-    btn.textContent = t('more');
+    btn.textContent = t('label.more');
     p.classList.toggle('can-more', box.scrollHeight - box.clientHeight > 2);
   });
 }
@@ -2335,7 +2315,7 @@ document.addEventListener('click', function (e) {
     var pnl = mb.closest('.q-morePanel');
     if (!pnl) return;
     var opened = pnl.classList.toggle('open');
-    mb.textContent = opened ? t('less') : t('more');
+    mb.textContent = opened ? t('label.dismiss') : t('label.more');
     if (!opened) pnl.querySelector('.q-rank').scrollTop = 0;
     return;
   }
