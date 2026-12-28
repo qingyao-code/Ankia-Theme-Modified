@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>清遥 · 仪表盘布局原型</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+  :root{
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    --cyan:#22d3ee;
+    --violet:#a78bfa;
+    --amber:#f59e0b;
+    --teal:#14b8a6;
+    --blue:#4f7cff;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:var(--sans);-webkit-font-smoothing:antialiased;}
+  a{text-decoration:none;color:inherit;}
+
+  /* ============ 原型工具条（三版共用） ============ */
+  #protoBar{
+    position:fixed;top:0;left:0;right:0;z-index:9999;height:46px;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:0 18px;
+    background:rgba(11,14,19,.93);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid rgba(255,255,255,.09);
+    color:#dfe7f0;font-size:13px;
+  }
+  #protoBar .l{display:flex;align-items:center;gap:8px;color:#8e9bab;white-space:nowrap;overflow:hidden;}
+  #protoBar .l b{color:#22d3ee;font-weight:600;}
+  #protoBar .l .dot{width:6px;height:6px;border-radius:50%;background:#22d3ee;box-shadow:0 0 8px #22d3ee;}
+  .pb-tabs{display:flex;gap:6px;flex-wrap:wrap;}
+  .pb-tabs button{
+    font-family:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;
+    padding:5px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.13);
+    background:rgba(255,255,255,.04);color:#b9c5d3;transition:.18s;
+  }
+  .pb-tabs button:hover{border-color:rgba(34,211,238,.55);color:#e6fbff;}
+  .pb-tabs button.on{background:linear-gradient(135deg,#22d3ee,#4f7cff);border-color:transparent;color:#04121a;font-weight:700;}
+
+  /* ==================================================================
+     D · 深色数据舱（v5：左信息栏 + 中主体双列 + 右辅助栏）
+     ================================================================== */
+  body[data-view="d"]{background:#060a12;color:#e6edf6;--topH:98px;}
+  .q-wrap{min-height:100vh;padding-top:98px;position:relative;isolation:isolate;overflow-x:hidden;}
+  .q-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(1000px 560px at 10% -8%, rgba(34,211,238,.17), transparent 62%),
+      radial-gradient(860px 520px at 92% 2%, rgba(139,92,246,.15), transparent 60%),
+      linear-gradient(180deg,#050810 0%,#070d18 55%,#05070e 100%);}
+  .q-bg::after{content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(148,163,184,.055) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(148,163,184,.055) 1px,transparent 1px);
+    background-size:56px 56px;
+    -webkit-mask-image:radial-gradient(ellipse 92% 72% at 50% 0%, #000 42%, transparent 100%);
+    mask-image:radial-gradient(ellipse 92% 72% at 50% 0%, #000 42%, transparent 100%);}
+
+  /* 季节飘花：四季同一轨迹，形状与配色各自区分
+     春=樱花（八瓣花形剪影·玫红） 夏=荷花（宽椭圆·白心粉边） 秋=枫叶（五裂·橙红） 冬=雪（小白点） */
+  .q-snow{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
+  .q-snow i{position:absolute;top:-20px;animation:qDrift linear infinite;}
+  @keyframes qDrift{
+    0%{transform:translate3d(0,-20px,0) rotate(0deg);opacity:0;}
+    10%{opacity:.92;}
+    100%{transform:translate3d(80px,102vh,0) rotate(340deg);opacity:0;}
+  }
+  .q-p-sakura{width:11px;height:11px;
+    background:radial-gradient(circle at 50% 50%, #ffe6f0 0%, #ff9dc0 52%, #f2518c 100%);
+    clip-path:polygon(50% 0%,65% 22%,92% 14%,82% 40%,100% 52%,76% 62%,88% 88%,60% 76%,
+      50% 100%,40% 76%,12% 88%,24% 62%,0% 52%,18% 40%,8% 14%,35% 22%);
+    filter:drop-shadow(0 0 4px rgba(242,81,140,.65));}
+  .q-p-lotus{width:17px;height:9px;
+    background:
+      radial-gradient(ellipse at 50% 60%, #fff 0%, #ffe9f2 18%, rgba(255,255,255,0) 34%),
+      linear-gradient(160deg, #ffe6f0 0%, #ffc2d8 42%, #e07ba4 100%);
+    border-radius:50% / 62% 62% 38% 38%;
+    box-shadow:0 0 12px rgba(224,123,164,.8);}
+  .q-p-maple{width:12px;height:12px;background:linear-gradient(140deg,#ffc08a,#e2522a);
+    clip-path:polygon(50% 0,61% 33%,95% 27%,72% 53%,100% 71%,63% 73%,50% 100%,37% 73%,0 71%,28% 53%,5% 27%,39% 33%);
+    filter:drop-shadow(0 0 4px rgba(226,82,42,.45));}
+  .q-p-snow{width:5px;height:5px;border-radius:50%;background:#eaf7ff;
+    box-shadow:0 0 7px rgba(159,228,255,.8);}
+
+  /* 顶栏：logo + 在线/时钟/导航/搜索/季节开关 */
+  .q-top{position:fixed;top:46px;left:0;right:0;height:52px;z-index:40;display:flex;align-items:center;gap:14px;
+    padding:0 26px;background:rgba(6,10,18,.9);backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(255,255,255,.07);}
+  .q-logo{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;white-space:nowrap;}
+  .q-logo i{width:9px;height:9px;border-radius:2px;background:linear-gradient(135deg,#22d3ee,#8b5cf6);
+    box-shadow:0 0 10px rgba(34,211,238,.7);}
+  .q-logo span{font-family:var(--mono);font-size:9.5px;font-weight:400;letter-spacing:.16em;
+    color:#5d768d;text-transform:uppercase;}
+  .q-topRight{margin-left:auto;display:flex;align-items:center;gap:11px;}
+  .q-live{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:#3ddc97;}
+  .q-live i{width:6px;height:6px;border-radius:50%;background:#3ddc97;box-shadow:0 0 8px #3ddc97;animation:qPulse 2s infinite;}
+  @keyframes qPulse{50%{opacity:.3;}}
+  .q-clock{font-family:var(--mono);font-size:11.5px;color:#6f8399;white-space:nowrap;}
+  .q-clock b{color:#a9c6dd;font-weight:500;}
+  .q-nav{display:flex;gap:1px;font-size:12.5px;}
+  .q-nav a{padding:5px 9px;border-radius:6px;color:#8ea2b6;transition:.16s;white-space:nowrap;}
+  .q-nav a:hover{color:#e6f7ff;background:rgba(255,255,255,.05);}
+  .q-nav a.on{color:#04121a;background:linear-gradient(135deg,#22d3ee,#4f7cff);font-weight:600;}
+  .q-search{display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:7px;
+    border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);}
+  .q-search input{width:118px;background:none;border:0;outline:0;color:#dfe9f3;
+    font-family:inherit;font-size:12px;}
+  .q-search input::placeholder{color:#5b7088;}
+  .q-search .kbd{font-family:var(--mono);font-size:9.5px;color:#6b8098;
+    border:1px solid rgba(255,255,255,.14);border-radius:4px;padding:1px 4px;}
+
+  /* 三列骨架 */
+  .q-shell{position:relative;z-index:2;display:grid;
+    grid-template-columns:298px minmax(0,1fr) 298px;
+    max-width:1660px;margin:0 auto;align-items:start;}
+  /* 三列：不再用 sticky 吸附，三栏随页面一起滚动，保证上沿严丝合缝 */
+  .q-rail{position:relative;display:flex;flex-direction:column;gap:11px;
+    padding:16px 10px 26px 24px;}
+  .q-rail::-webkit-scrollbar{width:5px;}
+  .q-rail::-webkit-scrollbar-thumb{background:rgba(34,211,238,.24);border-radius:3px;}
+  .q-railR{padding:16px 24px 26px 10px;}
+  .q-rail::after{content:"";position:absolute;top:0;bottom:0;width:1px;
+    background:linear-gradient(180deg,transparent,rgba(34,211,238,.2) 20%,rgba(139,92,246,.2) 80%,transparent);}
+  .q-railL::after{right:0;}
+  .q-railR::after{left:0;}
+
+  .q-panel{position:relative;border-radius:14px;padding:15px 16px;
+    background:linear-gradient(180deg,rgba(20,28,42,.9),rgba(11,17,27,.9));
+    border:1px solid rgba(255,255,255,.085);
+    box-shadow:0 18px 40px -26px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05), inset 0 -1px 0 rgba(255,255,255,.03);}
+  .q-panel::before{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
+    background:radial-gradient(340px 120px at 18% -10%, rgba(34,211,238,.12), transparent 70%);}
+  .q-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px;}
+  .q-h h2{display:flex;align-items:baseline;gap:7px;font-size:13px;font-weight:600;}
+  .q-h h2 em{font-style:normal;font-family:var(--mono);font-size:10px;color:#38bdf8;letter-spacing:.06em;}
+  .q-h .more{font-family:var(--mono);font-size:10.5px;color:#6d8299;transition:.16s;}
+  .q-h .more:hover{color:#8ff2ff;}
+  .q-h .arrow{font-family:var(--mono);font-size:12px;color:#5f7489;transition:.16s;}
+  .q-panel:hover .arrow{color:#8ff2ff;}
+  .q-side{display:block;padding:13px 14px;}
+
+  /* 博主卡：头像 + 昵称 + motto + 原版平台图标 */
+  .q-me{text-align:center;padding:16px 14px 14px;}
+  .q-me .ava{width:56px;height:56px;margin:0 auto 10px;border-radius:16px;display:flex;
+    align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#04121a;
+    background:linear-gradient(135deg,#7fe9ff,#8b5cf6);
+    box-shadow:0 12px 26px -12px rgba(34,211,238,.85), inset 0 1px 0 rgba(255,255,255,.5);}
+  .q-me b{display:block;font-size:14px;font-weight:700;}
+  .q-me em{display:block;margin-top:2px;font-family:var(--mono);font-style:normal;font-size:10px;color:#6b8098;}
+  .q-me p{margin:8px 0 0;font-size:11.5px;line-height:1.65;color:#8497aa;}
+  .q-soc{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:238px;margin:11px auto 0;}
+  .q-soc a{display:flex;align-items:center;justify-content:center;height:26px;border-radius:7px;color:#7f93a8;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);transition:.16s;}
+  .q-soc a svg{width:13px;height:13px;display:block;fill:currentColor;}
+  .q-soc a:hover{color:#8ff2ff;border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.12);
+    box-shadow:0 0 12px -3px rgba(34,211,238,.6);}
+
+  /* 中栏 */
+  .q-mid{min-width:0;padding:16px 20px 30px;display:flex;flex-direction:column;gap:14px;}
+  .q-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+  .q-head h1{margin:0;font-size:21px;font-weight:800;letter-spacing:-.01em;}
+  .q-head h1 small{margin-left:8px;font-family:var(--mono);font-size:9.5px;font-weight:400;
+    letter-spacing:.18em;color:#4f6a80;text-transform:uppercase;vertical-align:middle;}
+  .q-head p{margin:4px 0 0;font-family:var(--mono);font-size:11px;color:#61788e;}
+
+  /* 概览卡：标题 + 四格统计合成一张卡，与左右栏卡片齐边 */
+  .q-ov{padding:13px 16px 15px;}
+  .q-ov .q-head{margin-bottom:12px;}
+  .q-ov .q-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;
+    border-top:1px solid rgba(255,255,255,.065);padding-top:12px;}
+  .q-ov .q-kpi{position:relative;overflow:hidden;padding:0 14px;}
+  .q-ov .q-kpi:first-child{padding-left:0;}
+  .q-ov .q-kpi + .q-kpi{border-left:1px solid rgba(255,255,255,.07);}
+  .q-ov .q-kpi .bar{display:none;}
+  .q-ov .q-kpi .val{font-size:24px;}
+  .q-ov .q-kpi .spark{right:12px;bottom:2px;}
+  .q-kpi{overflow:hidden;padding:13px 14px;}
+  .q-kpi .bar{position:absolute;left:0;top:0;bottom:0;width:2px;
+    background:linear-gradient(180deg,#22d3ee,#8b5cf6);}
+  .q-kpi .lb{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;color:#66798f;text-transform:uppercase;}
+  .q-kpi .val{margin:7px 0 5px;font-size:26px;font-weight:700;line-height:1;letter-spacing:-.02em;}
+  .q-kpi .val small{margin-left:4px;font-size:11px;font-weight:500;color:#7a8ea3;}
+  .q-kpi .sub{font-size:11px;color:#71869c;}
+  .q-kpi .spark{position:absolute;right:10px;bottom:10px;opacity:.8;}
+
+  /* 中栏：文章在左铺满，右侧为动态 + 热力 */
+  .q-cols{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,0.86fr);gap:14px;align-items:start;}
+  .q-colR2{display:flex;flex-direction:column;gap:14px;min-width:0;}
+
+  /* 文章卡内：推荐阅读置顶 */
+  .q-pin{margin:-2px 0 10px;padding:9px 10px;border-radius:10px;
+    background:linear-gradient(135deg,rgba(34,211,238,.10),rgba(139,92,246,.10));
+    border:1px solid rgba(34,211,238,.2);}
+  .q-pin .pt{display:flex;align-items:center;gap:6px;margin-bottom:6px;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:#7bd7ef;}
+  .q-pin .pt b{color:#8ff2ff;font-weight:600;}
+  .q-pin a{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:11.5px;color:#c6d6e4;transition:.16s;}
+  .q-pin a:hover{color:#9df3ff;}
+  .q-pin a s{flex:0 0 auto;width:4px;height:4px;border-radius:50%;background:#22d3ee;
+    box-shadow:0 0 6px #22d3ee;text-decoration:none;}
+  .q-pin a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .q-pin a i{margin-left:auto;flex:0 0 auto;font-family:var(--mono);font-style:normal;font-size:9.5px;color:#5f7489;}
+
+  .q-post{display:block;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.07);}
+  .q-post:last-of-type{border-bottom:0;padding-bottom:2px;}
+  .q-post .row{display:flex;align-items:center;gap:8px;}
+  .q-post .t{font-size:13px;font-weight:600;color:#dbe7f2;transition:.16s;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;}
+  .q-post:hover .t{color:#9df3ff;}
+  .q-post .tg{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;padding:2px 6px;border-radius:5px;
+    color:#7ee6ff;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.22);}
+  .q-post .ago{flex:0 0 auto;margin-left:auto;font-family:var(--mono);font-size:10px;color:#5f7489;}
+  .q-post .d{margin-top:4px;font-size:11px;color:#74879c;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .q-tagbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:11px;padding-top:10px;
+    border-top:1px solid rgba(255,255,255,.08);}
+  .q-tagbar .lb{margin-right:1px;font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;color:#5f7489;}
+  .q-tag{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:5px;color:#a9c6dd;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);transition:.16s;}
+  .q-tag:hover{border-color:rgba(34,211,238,.45);color:#8ff2ff;}
+  .q-tag b{margin-left:3px;color:#22d3ee;font-weight:600;}
+  .q-tag.all{color:#8ff2ff;border-color:rgba(34,211,238,.35);}
+
+  /* 动态卡 */
+  .q-note{display:block;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.07);}
+  .q-note:last-of-type{border-bottom:0;padding-bottom:2px;}
+  .q-note .meta{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;color:#5f7489;}
+  .q-note .meta b{color:#a78bfa;font-weight:600;}
+  .q-note .meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .q-note .meta span:last-child{margin-left:auto;flex:0 0 auto;}
+  .q-note .tx{margin-top:4px;font-size:11.5px;line-height:1.6;color:#c2d0de;}
+
+  /* 左栏·热力 */
+  .q-heatWrap2{display:flex;gap:1.5px;}
+  .q-heatCol2{flex:1 1 0;display:grid;grid-template-rows:repeat(7,6px);gap:2px;}
+  .q-cell2{display:block;height:6px;border-radius:1px;background:rgba(255,255,255,.05);}
+  .q-cell2.l1{background:rgba(34,211,238,.26);}
+  .q-cell2.l2{background:rgba(34,211,238,.52);box-shadow:0 0 5px rgba(34,211,238,.25);}
+  .q-cell2.l3{background:rgba(34,211,238,.88);box-shadow:0 0 7px rgba(34,211,238,.5);}
+  .q-heatRow{display:flex;align-items:center;justify-content:space-between;margin-top:8px;
+    font-family:var(--mono);font-size:9px;color:#5c7188;}
+  .q-heatRow b{color:#8ff2ff;font-weight:600;margin-left:2px;}
+  .q-heatLegend{display:flex;align-items:center;gap:3px;margin-top:6px;
+    font-family:var(--mono);font-size:8.5px;color:#4f6478;}
+  .q-heatLegend i{display:block;width:7px;height:7px;border-radius:1px;}
+
+  /* 右栏·日历 / 今日一句 / 评论 */
+  .q-cal{display:flex;align-items:flex-start;gap:10px;}
+  .q-cal .day{font-size:30px;font-weight:700;line-height:.95;letter-spacing:-.03em;}
+  .q-cal .mt{font-family:var(--mono);font-size:10px;line-height:1.72;color:#7a8ea3;}
+  .q-cal .mt b{display:block;margin-bottom:2px;color:#c6d5e4;font-size:11px;font-weight:600;}
+  .q-quote{font-size:12.5px;line-height:1.8;color:#d3dfeb;}
+  .q-quote cite{display:block;margin-top:5px;font-family:var(--mono);font-size:10px;font-style:normal;color:#6b8098;}
+  .q-qmeta{display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding-top:8px;
+    border-top:1px dashed rgba(255,255,255,.07);font-family:var(--mono);font-size:9.5px;color:#546a80;}
+  .q-qmeta a{color:#7bd7ef;}
+  .q-qmeta a:hover{color:#8ff2ff;}
+
+  /* 右栏·微博热搜 */
+  .q-hot{display:flex;flex-direction:column;}
+  .q-hot a{display:flex;align-items:baseline;gap:8px;padding:4px 0;
+    border-bottom:1px dashed rgba(255,255,255,.055);font-size:11.5px;color:#b9c8d8;transition:.16s;}
+  .q-hot a:last-child{border-bottom:0;padding-bottom:0;}
+  .q-hot a:hover{color:#9df3ff;}
+  .q-hot s{flex:0 0 auto;width:15px;font-family:var(--mono);font-size:10px;color:#5f7489;text-decoration:none;}
+  .q-hot a:nth-child(1) s,.q-hot a:nth-child(2) s,.q-hot a:nth-child(3) s{color:#ff8fa3;font-weight:700;}
+  .q-hot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .q-hot i{margin-left:auto;flex:0 0 auto;font-family:var(--mono);font-style:normal;font-size:9px;color:#4f6478;}
+  .q-tip{margin-top:auto;font-family:var(--mono);font-size:9px;color:#546a80;letter-spacing:.03em;padding-top:8px;}
+  .q-txt{font-size:12px;line-height:1.72;color:#b9c8d8;}
+  .q-li{display:flex;align-items:center;justify-content:space-between;gap:9px;
+    padding:5px 0;font-size:11px;color:#a9bacb;border-bottom:1px dashed rgba(255,255,255,.06);}
+  .q-li:last-child{border-bottom:0;padding-bottom:0;}
+  .q-li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .q-li b{flex:0 0 auto;font-family:var(--mono);font-size:10px;font-weight:600;color:#8ff2ff;}
+
+  .q-cm{padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.06);}
+  .q-cm:last-child{border-bottom:0;padding-bottom:0;}
+  .q-cm .top{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;color:#5f7489;}
+  .q-cm .top b{color:#7dd3fc;font-weight:600;}
+  .q-cm .top em{margin-left:auto;font-style:normal;color:#4f6478;}
+  .q-cm p{margin:4px 0 0;font-size:11px;line-height:1.6;color:#a9bacb;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+  .q-foot{margin-top:4px;padding-top:13px;border-top:1px solid rgba(255,255,255,.07);
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:10.5px;color:#54677d;}
+  .q-foot b{color:#8fa5bb;font-weight:500;}
+  .q-foot a{color:#7d93a9;transition:.16s;}
+  .q-foot a:hover{color:#8ff2ff;}
+
+  @media (max-width:1500px){
+    .q-shell{grid-template-columns:270px minmax(0,1fr) 270px;}
+    .q-mid{padding:18px 14px 26px;}
+  }
+  @media (max-width:1300px){
+    .q-cols{grid-template-columns:1fr;}
+    .q-shell{grid-template-columns:262px minmax(0,1fr);}
+    .q-railR{grid-column:2;position:static;height:auto;overflow:visible;padding:0 14px 26px;}
+    .q-railR::after{display:none;}
+    .q-railR{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;}
+  }
+  @media (max-width:980px){
+    .q-shell{grid-template-columns:1fr;}
+    .q-railL,.q-railR{grid-column:auto;position:static;height:auto;overflow:visible;padding:14px 16px;}
+    .q-railL{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;border-bottom:1px solid rgba(255,255,255,.06);}
+    .q-railL::after,.q-railR::after{display:none;}
+    .q-railL .q-me{grid-column:span 2;}
+    .q-railR{grid-template-columns:1fr;}
+    .q-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .q-nav,.q-search,.q-clock{display:none;}
+    .q-kpi .spark{display:none;}
+  }
+  /* ============ 子页面骨架（说说 / 归档 / 标签 / 友链 / 留言板 / 关于 / 文章） ============ */
+  .q-shell2{position:relative;z-index:2;display:grid;grid-template-columns:298px minmax(0,1fr);
+    max-width:1660px;margin:0 auto;align-items:start;}
+  /* 统计页要横向空间（趋势图 + 六张榜卡），不挂左栏，主内容独占整行 */
+  .q-shell2.wide{grid-template-columns:minmax(0,1fr);}
+  .q-page{min-width:0;min-height:calc(100vh - 98px);padding:16px 24px 34px 20px;
+    display:flex;flex-direction:column;gap:14px;}
+  .q-page .q-foot{margin-top:auto;}
+  .q-ph{padding:2px 2px 0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px;}
+  .q-ph h1{margin:0;flex:1 1 100%;font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.3;}
+  .q-ph h1 small{margin-left:9px;font-family:var(--mono);font-size:9.5px;font-weight:400;
+    letter-spacing:.16em;color:#4f6a80;text-transform:uppercase;vertical-align:middle;}
+  .q-ph p{margin:6px 0 0;font-family:var(--mono);font-size:11px;color:#61788e;}
+
+  /* 说说列表 */
+  .q-nlist{display:flex;flex-direction:column;gap:11px;}
+  .q-nrow{display:block;padding:13px 16px;}
+  .q-nrow .hd{display:flex;align-items:center;gap:8px;}
+  .q-nrow .hd b{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:#38bdf8;}
+  .q-nrow .hd span{font-size:12.5px;font-weight:600;color:#dbe8f5;}
+  .q-nrow .hd em{margin-left:auto;font-family:var(--mono);font-size:9.5px;font-style:normal;color:#5a7186;}
+  .q-nrow p{margin:7px 0 0;font-size:12.5px;line-height:1.75;color:#a9bbcc;}
+
+  /* 归档时间线 */
+  .q-tlg{padding:15px 17px;}
+  .q-tlH{display:flex;align-items:baseline;gap:9px;margin-bottom:10px;}
+  .q-tlH span{font-family:var(--mono);font-size:15px;font-weight:700;color:#8ff2ff;}
+  .q-tlH em{font-family:var(--mono);font-size:9.5px;font-style:normal;color:#5a7186;}
+  .q-tlr{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-top:1px dashed rgba(255,255,255,.055);}
+  .q-tlr .tt{font-size:13px;color:#cfdce9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .q-tlr:hover .tt{color:#9df3ff;}
+  .q-tlr .tg{flex:0 0 auto;font-family:var(--mono);font-size:9px;padding:1px 6px;border-radius:4px;
+    color:#8ff2ff;background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.22);}
+  .q-tlr em{flex:0 0 auto;margin-left:auto;font-family:var(--mono);font-size:9.5px;font-style:normal;color:#5a7186;}
+
+  /* 友链 */
+  .q-fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;}
+  .q-fcard{display:flex;align-items:center;gap:11px;padding:13px 14px;}
+  .q-fcard .av{flex:0 0 auto;width:38px;height:38px;border-radius:11px;display:flex;
+    align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#04121a;
+    background:linear-gradient(135deg,#22d3ee,#8b5cf6);}
+  .q-fcard b{display:block;font-size:12.5px;color:#dbe8f5;}
+  .q-fcard em{display:block;margin-top:3px;font-family:var(--mono);font-size:9.5px;font-style:normal;color:#61788e;}
+
+  /* 正文（对应 .ck-content，笔记内容 DOM 由 Trilium 渲染，只覆盖样式） */
+  .q-article{padding:18px 22px 22px;}
+  .q-article h2{margin:22px 0 10px;font-size:16px;font-weight:700;color:#e3eef8;}
+  .q-article h2:first-child{margin-top:0;}
+  .q-article h3{margin:16px 0 8px;font-size:13.5px;font-weight:600;color:#d3e2ef;}
+  .q-article p{margin:9px 0;font-size:13px;line-height:1.9;color:#a9bbcc;}
+  .q-article a{color:#7bd7ef;border-bottom:1px dashed rgba(123,215,239,.4);}
+  .q-article ul,.q-article ol{margin:9px 0 9px 18px;font-size:13px;line-height:1.9;color:#a9bbcc;}
+  .q-article li{margin:4px 0;}
+  .q-article blockquote{margin:12px 0;padding:9px 14px;border-left:2px solid rgba(34,211,238,.5);
+    background:rgba(34,211,238,.05);border-radius:0 8px 8px 0;font-size:12.5px;color:#93a7bb;}
+  .q-article blockquote p{margin:0;color:#93a7bb;}
+  .q-article pre{margin:12px 0;padding:12px 14px;border-radius:10px;overflow-x:auto;
+    background:#070d15;border:1px solid rgba(255,255,255,.07);}
+  .q-article code{font-family:var(--mono);font-size:12px;line-height:1.7;color:#a8e6cf;}
+  .q-article pre code{color:#cfe4f2;}
+  .q-article p code,.q-article li code{padding:1px 5px;border-radius:4px;
+    background:rgba(255,255,255,.07);color:#8ff2ff;}
+  .q-article img{max-width:100%;border-radius:10px;border:1px solid rgba(255,255,255,.08);}
+  .q-article hr{margin:18px 0;border:0;border-top:1px dashed rgba(255,255,255,.1);}
+  .q-article table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .q-article th,.q-article td{padding:7px 9px;border:1px solid rgba(255,255,255,.08);color:#a9bbcc;}
+  .q-article th{color:#dbe8f5;background:rgba(255,255,255,.04);}
+
+  .q-postMeta{display:flex;align-items:center;gap:9px;margin-bottom:2px;}
+  .q-postMeta .tg{font-family:var(--mono);font-size:9px;padding:1px 6px;border-radius:4px;
+    color:#8ff2ff;background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.22);}
+  .q-postMeta em{font-family:var(--mono);font-size:9.5px;font-style:normal;color:#5a7186;}
+
+  /* 留言板：Twikoo 覆盖（类名取自 twikoo@1.6.44 真实渲染 DOM） */
+  .q-tkbox{margin-top:4px;}
+  .q-tkbox .tk-comments{margin:0;}
+  .q-tkbox .tk-comment{display:flex;gap:11px;padding:12px 0;border-top:1px dashed rgba(255,255,255,.06);}
+  .q-tkbox .tk-comment:first-child{border-top:0;padding-top:4px;}
+  .q-tkbox .tk-avatar{flex:0 0 auto;width:32px;height:32px;border-radius:10px;overflow:hidden;
+    background:linear-gradient(150deg,rgba(143,242,255,.34),rgba(78,166,255,.14));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);}
+  .q-tkbox .tk-avatar-img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;}
+  .q-tkbox .tk-main{flex:1;min-width:0;}
+  .q-tkbox .tk-row{display:flex;align-items:baseline;gap:8px;}
+  .q-tkbox .tk-meta{display:flex;align-items:baseline;gap:7px;flex:1;min-width:0;}
+  .q-tkbox .tk-nick{font-size:12.5px;font-weight:600;color:#8ff2ff;text-decoration:none;}
+  .q-tkbox .tk-nick-link:hover{color:#b9fbff;}
+  .q-tkbox .tk-tag{font-family:var(--mono);font-size:8px;font-style:normal;padding:1px 5px;border-radius:4px;
+    color:#22d3ee;background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.22);}
+  .q-tkbox .tk-time{margin-left:auto;flex:0 0 auto;font-family:var(--mono);font-size:9.5px;color:#5a7186;}
+  .q-tkbox .tk-content{margin-top:5px;font-size:12.5px;line-height:1.8;color:#a9bbcc;}
+  .q-tkbox .tk-content p{margin:0;font-size:inherit;color:inherit;}
+  .q-tkbox .tk-footer{margin-top:6px;display:flex;gap:14px;font-family:var(--mono);font-size:9px;color:#546a80;}
+  .q-tkbox .tk-action{cursor:pointer;}
+  .q-tkbox .tk-action:hover{color:#8ff2ff;}
+  .q-tkbox .tk-submit{margin-top:14px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.08);}
+  .q-tkbox .tk-meta-input{display:flex;gap:8px;margin-bottom:8px;}
+  .q-tkbox .tk-meta-input .el-input{flex:1;}
+  .q-tkbox input.el-input__inner,.q-tkbox textarea.el-textarea__inner{
+    width:100%;font-family:var(--mono);font-size:11.5px;color:#cfdce9;
+    background:rgba(6,16,26,.6);border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:7px 10px;}
+  .q-tkbox input.el-input__inner:focus,.q-tkbox textarea.el-textarea__inner:focus{
+    outline:0;border-color:rgba(34,211,238,.45);}
+  .q-tkbox textarea.el-textarea__inner{min-height:64px;resize:vertical;font-family:var(--sans);}
+  .q-tkbox .tk-send{margin-top:9px;display:flex;justify-content:flex-end;}
+  .q-tkbox .el-button{font-family:var(--mono);font-size:10.5px;padding:6px 14px;border-radius:8px;cursor:pointer;
+    color:#06131c;background:linear-gradient(135deg,#8ff2ff,#4ea6ff);border:0;}
+
+  /* 归档页：年份卡 + 每行 日期/标题/摘要 */
+  .q-tlg{padding:15px 17px;}
+  .q-tlH{display:flex;align-items:baseline;gap:9px;margin-bottom:8px;}
+  .q-tlH span{font-family:var(--mono);font-size:15px;font-weight:700;color:#8ff2ff;}
+  .q-tlH em{font-family:var(--mono);font-size:9.5px;font-style:normal;color:#5a7186;}
+  .q-tlRow{display:flex;align-items:flex-start;gap:12px;padding:9px 0;
+    border-top:1px dashed rgba(255,255,255,.055);}
+  .q-tlRow .dt{flex:0 0 42px;padding-top:2px;font-family:var(--mono);font-size:9.5px;color:#5a7186;}
+  .q-tlRow .bd{flex:1;min-width:0;}
+  .q-tlRow .tt{font-size:13px;color:#cfdce9;}
+  .q-tlRow:hover .tt{color:#9df3ff;}
+  .q-tlRow .tg{display:inline-block;margin-left:7px;font-family:var(--mono);font-size:8.5px;
+    padding:1px 5px;border-radius:4px;vertical-align:1px;color:#8ff2ff;
+    background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.22);}
+  .q-tlRow .sm{display:block;margin-top:4px;font-size:11.5px;line-height:1.7;color:#7d93a8;
+    overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+  .q-tlg.noSm .sm{display:none;}
+
+  /* 摘要开关（沿用原主题 toggleSummary 的语义：勾选=显示摘要） */
+  .q-tgl{margin-left:auto;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;
+    font-family:var(--mono);font-size:9.5px;color:#5a7186;}
+  .q-tgl input{display:none;}
+  .q-tgl .track{position:relative;width:34px;height:18px;border-radius:9px;flex:0 0 auto;
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);transition:.18s;}
+  .q-tgl .dot{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;
+    background:#7d93a8;transition:.18s;}
+  .q-tgl input:checked + .track{background:rgba(34,211,238,.26);border-color:rgba(34,211,238,.5);}
+  .q-tgl input:checked + .track .dot{transform:translateX(16px);background:#8ff2ff;
+    box-shadow:0 0 8px rgba(34,211,238,.8);}
+  .q-tgl input:checked ~ .tx{color:#38bdf8;}
+
+  /* 友链：名片式卡片 */
+  .q-fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  .q-fcard{display:block;padding:15px 16px;position:relative;overflow:hidden;}
+  .q-fcard .top{display:flex;align-items:center;gap:11px;}
+  .q-fcard .av{flex:0 0 auto;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+    font-family:var(--mono);font-size:15px;font-weight:700;color:#06131c;
+    background:linear-gradient(140deg,#8ff2ff,#4ea6ff);
+    box-shadow:0 0 0 1px rgba(143,242,255,.34),0 10px 20px -12px #22d3ee;}
+  .q-fcard b{display:block;font-size:13px;color:#e3eef8;}
+  .q-fcard .host{display:block;margin-top:3px;font-family:var(--mono);font-size:9px;color:#5a7186;}
+  .q-fcard p{margin:10px 0 0;font-size:11.5px;line-height:1.7;color:#93a7bb;}
+  .q-fcard .go{position:absolute;right:13px;top:13px;font-family:var(--mono);font-size:10px;
+    color:#3f5560;transition:.15s;}
+  .q-fcard:hover{border-color:rgba(143,242,255,.34);}
+  .q-fcard:hover .go{color:#8ff2ff;transform:translate(1px,-1px);}
+
+  /* 访客统计（umami share 数据，页内渲染） */
+  .q-visit .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+  .q-visit .c{text-align:center;padding:7px 0 3px;}
+  .q-visit .c + .c{border-left:1px solid rgba(255,255,255,.055);}
+  .q-visit .v{font-family:var(--mono);font-size:17px;font-weight:600;color:#8ff2ff;}
+  .q-visit .v.wait{color:#3f5560;}
+  .q-visit .k{margin-top:3px;font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:#546a80;}
+
+  /* 访客统计页（页内直连 umami 分享接口渲染，不是 iframe） */
+  .q-stat{display:grid;gap:13px;}
+  .q-stat .row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;}
+  .q-stat .num{padding:13px 15px;border:1px solid rgba(255,255,255,.07);border-radius:11px;
+    background:rgba(13,21,31,.55);}
+  .q-stat .num b{display:block;font-family:var(--mono);font-size:25px;font-weight:600;color:#8ff2ff;line-height:1.1;}
+  .q-stat .num span{display:block;margin-top:7px;font-family:var(--mono);font-size:9.5px;
+    letter-spacing:.07em;color:#546a80;}
+  .q-stat .num span em{font-style:normal;color:#8ff2ff;}
+  .q-statPanel .q-bars{display:flex;align-items:flex-end;gap:3px;height:118px;margin:14px 0 8px;}
+  .q-statPanel .q-bars i{flex:1;min-height:2px;border-radius:2px 2px 0 0;
+    background:linear-gradient(180deg,#8ff2ff,rgba(58,140,205,.55));}
+  .q-statPanel .q-barAxis{display:flex;justify-content:space-between;font-family:var(--mono);
+    font-size:9px;color:#3f5560;}
+  .q-statGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:start;}
+  /* 三列六卡统一内容区高度：条数不等也能对齐；默认裁到 216px，点 More 后高度不变、改卡内滚动 */
+  .q-statGrid .q-panel{position:relative;}
+  .q-statGrid .q-rank{height:216px;overflow:hidden;}
+  .q-statGrid .q-morePanel.open .q-rank{overflow:auto;padding-right:2px;}
+  .q-statGrid .q-rank::-webkit-scrollbar{width:5px;}
+  .q-statGrid .q-rank::-webkit-scrollbar-track{background:transparent;}
+  .q-statGrid .q-rank::-webkit-scrollbar-thumb{background:rgba(143,242,255,.22);border-radius:3px;}
+  /* 折叠态的底部渐隐，让裁切处不像被切断 */
+  .q-statGrid .q-morePanel.can-more:not(.open)::after{content:'';position:absolute;left:1px;right:1px;bottom:1px;
+    height:52px;border-radius:0 0 11px 11px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(10,17,26,0),rgba(10,17,26,.95));}
+  .q-more{position:absolute;right:13px;bottom:6px;z-index:3;display:none;align-items:center;
+    padding:2px 6px;border:0;background:transparent;color:#8ff2ff;font-family:var(--mono);
+    font-size:9.5px;letter-spacing:.09em;cursor:pointer;}
+  .q-statGrid .q-morePanel.can-more .q-more{display:inline-flex;}
+  .q-more:hover{color:#d6faff;text-shadow:0 0 7px rgba(143,242,255,.65);}
+  @media (max-width:1280px){.q-statGrid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media (max-width:1080px){.q-stat .row{grid-template-columns:repeat(3,minmax(0,1fr));}}
+  .q-rank div{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:9px;
+    padding:5px 0;font-size:11.5px;color:#9fb6c9;}
+  .q-rank div + div{border-top:1px solid rgba(255,255,255,.045);}
+  .q-rank span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .q-rank em{font-family:var(--mono);font-style:normal;color:#8ff2ff;text-align:right;}
+  .q-rank .bar{grid-column:1/3;height:2px;margin-top:-2px;background:rgba(255,255,255,.05);}
+  .q-rank .bar b{display:block;height:2px;background:rgba(143,242,255,.6);}
+  .q-statRange{display:flex;gap:4px;flex-wrap:wrap;}
+  .q-statRange button{padding:3px 9px;border-radius:6px;border:1px solid rgba(255,255,255,.08);
+    background:transparent;color:#7f96a8;font:inherit;font-size:10.5px;cursor:pointer;}
+  .q-statRange button.on{color:#0b1017;background:#8ff2ff;border-color:#8ff2ff;}
+  .q-statRange button:hover{color:#cfe6f3;border-color:rgba(143,242,255,.35);}
+  .q-statRange button.on:hover{color:#0b1017;}
+  .q-statTools{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    flex-wrap:wrap;margin:2px 0 12px;}
+  .q-statFilters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .q-sel{appearance:none;-webkit-appearance:none;padding:4px 20px 4px 9px;border-radius:7px;
+    border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);
+    color:#9fb0c8;font-family:var(--mono);font-size:10px;cursor:pointer;outline:none;
+    background-image:linear-gradient(45deg,transparent 50%,#5d7d93 50%),
+      linear-gradient(135deg,#5d7d93 50%,transparent 50%);
+    background-position:calc(100% - 12px) calc(50% + 1px),calc(100% - 8px) calc(50% + 1px);
+    background-size:4px 4px,4px 4px;background-repeat:no-repeat;}
+  .q-sel:hover{border-color:rgba(143,242,255,.3);color:#d6e6f5;}
+  .q-sel option{background:#0d1520;color:#c9dcea;}
+  .q-fchip{font-family:var(--mono);font-size:9.5px;padding:3px 7px;border-radius:6px;
+    color:#8ff2ff;border:1px solid rgba(143,242,255,.3);background:rgba(143,242,255,.08);}
+  .q-trendMeta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;
+    color:#5d7386;letter-spacing:.04em;margin:2px 0 2px;}
+  .q-trend{display:block;width:100%;height:200px;overflow:visible;}
+  .q-trend .grid{stroke:rgba(255,255,255,.055);stroke-width:1;stroke-dasharray:3 7;}
+  .q-trend .line{fill:none;stroke:#8ff2ff;stroke-width:1.8;stroke-linejoin:round;
+    vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px rgba(143,242,255,.35));}
+  .q-trend .dot{fill:#0b1017;stroke:#8ff2ff;stroke-width:1.8;vector-effect:non-scaling-stroke;}
+  .q-trend .pk{fill:#c084fc;}
+  /* 右上角地球：与筛选下拉同高；点开是原生那样的语言网格浮层 */
+  .q-langWrap{position:relative;}
+  .q-globe{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+    padding:0;border:1px solid rgba(255,255,255,.09);border-radius:7px;background:rgba(255,255,255,.03);
+    color:#9fb0c8;cursor:pointer;transition:color .18s,border-color .18s;}
+  .q-globe svg{width:14.5px;height:14.5px;}
+  .q-globe:hover{color:#d6faff;border-color:rgba(143,242,255,.35);}
+  .q-langPop{position:absolute;right:0;top:calc(100% + 6px);z-index:14;display:none;
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:6px;min-width:156px;
+    border:1px solid rgba(143,242,255,.2);border-radius:9px;background:rgba(10,17,26,.98);
+    box-shadow:0 14px 34px rgba(0,0,0,.55);}
+  .q-langPop.open{display:grid;}
+  .q-langPop button{padding:4px 8px;border:0;border-radius:5px;background:transparent;
+    color:#9fb6c9;font:inherit;font-size:10.5px;text-align:left;cursor:pointer;}
+  .q-langPop button:hover{background:rgba(143,242,255,.1);color:#d6faff;}
+  .q-langPop button.on{background:rgba(143,242,255,.16);color:#8ff2ff;}
+  /* 国家/地区卡的层级返回：只在钻进去之后出现 */
+  .q-back{display:none;margin-left:8px;padding:1px 6px;border:1px solid rgba(143,242,255,.25);
+    border-radius:5px;background:rgba(143,242,255,.06);color:#8ff2ff;font-family:var(--mono);
+    font-size:9px;letter-spacing:.06em;cursor:pointer;}
+  .q-back.on{display:inline-block;}
+  .q-back:hover{background:rgba(143,242,255,.16);}
+  /* 可下钻的行（国家 / 州省） */
+  .q-rank div.go{cursor:pointer;border-radius:4px;transition:background .16s,color .16s;}
+  .q-rank div.go:hover{color:#d6faff;background:rgba(143,242,255,.06);}
+
+  /* Live2D 看板娘：默认开，贴视口左下角；随机气泡自绘（组件自带气泡已隐藏） */
+  #l2dHost{position:fixed;left:4px;bottom:0;z-index:9997;opacity:0;
+    transition:opacity .5s ease;}
+  #l2dHost.l2d-on{opacity:1;}
+  #l2dHost .oml2d-stage{bottom:0 !important;}
+  #l2dHost .oml2d-menus{display:none !important;}
+  /* 组件自带气泡（id 即 oml2d-tips），换成自绘气泡 */
+  #oml2d-tips,#oml2d-tips-content{display:none !important;}
+  /* 看板娘脚下补一层极淡的地台光：模型本身的鞋是纯黑的，直接压在深色底上会「消失」，
+     加这层光后黑鞋能显出轮廓，同时也当数据舱的落地台 */
+  #l2dHost canvas{pointer-events:none;
+    filter:drop-shadow(0 0 2px rgba(150,235,255,.35));}
+  .q-l2dFloor{position:fixed;left:-18px;bottom:0;width:252px;height:140px;z-index:9996;
+    pointer-events:none;
+    background:radial-gradient(ellipse 40% 46% at 50% 66%, rgba(132,228,255,.42) 0%, rgba(116,196,255,.17) 42%, rgba(112,190,255,0) 76%);}
+
+  /* 看板娘气泡：贴角色头部右侧空白带，尾巴指向角色方向，避免压住左栏卡片 */
+  .q-l2dBub{position:fixed;left:104px;bottom:158px;z-index:9998;max-width:198px;
+    padding:9px 11px;border-radius:3px 11px 11px 11px;font-size:11.5px;line-height:1.7;
+    color:#cfecf7;background:rgba(10,16,24,.94);border:1px solid rgba(120,240,255,.3);
+    box-shadow:0 10px 26px rgba(0,0,0,.5);opacity:0;transform:translateY(8px) scale(.97);
+    transition:opacity .3s ease,transform .3s ease;pointer-events:none;}
+  .q-l2dBub.show{opacity:1;transform:none;}
+  .q-l2dBub::after{content:"";position:absolute;left:-6px;top:26px;width:10px;height:10px;
+    background:rgba(10,16,24,.94);border-left:1px solid rgba(120,240,255,.3);
+    border-bottom:1px solid rgba(120,240,255,.3);transform:rotate(45deg);}
+  .q-l2dBub em{font-style:normal;color:#8ff2ff;}
+
+  /* protoBar 里的形象切换 */
+  .pb-models{display:flex;align-items:center;gap:3px;}
+  .pb-models small{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#5f7a8a;margin-right:2px;}
+  .pb-models button{padding:4px 8px !important;font-size:10.5px !important;}
+
+  /* ==================================================================
+     E · 玻璃控制台（浅色）
+     ================================================================== */
+  body[data-view="e"]{background:#eaeef5;color:#101827;}
+  .e-wrap{min-height:100vh;padding-top:46px;position:relative;isolation:isolate;}
+  .e-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(760px 420px at 8% -10%, rgba(79,124,255,.16), transparent 60%),
+      radial-gradient(700px 400px at 96% -4%, rgba(20,184,166,.14), transparent 62%),
+      #eaeef5;}
+  .e-bg::after{content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(16,24,39,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(16,24,39,.045) 1px,transparent 1px);
+    background-size:38px 38px;
+    -webkit-mask-image:radial-gradient(ellipse 85% 60% at 50% 0%,#000 20%,transparent 82%);
+    mask-image:radial-gradient(ellipse 85% 60% at 50% 0%,#000 20%,transparent 82%);}
+  .e-shell{position:relative;z-index:1;display:grid;grid-template-columns:214px minmax(0,1fr);}
+  .e-rail{align-self:start;position:sticky;top:46px;height:calc(100vh - 46px);
+    padding:20px 14px;display:flex;flex-direction:column;gap:6px;
+    background:rgba(255,255,255,.6);backdrop-filter:blur(14px);
+    border-right:1px solid rgba(16,24,39,.07);}
+  .e-brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15.5px;letter-spacing:.02em;padding:4px 6px 16px;}
+  .e-brand i{width:26px;height:26px;border-radius:8px;display:block;
+    background:linear-gradient(135deg,#4f7cff,#14b8a6);box-shadow:0 6px 14px -6px rgba(79,124,255,.7);}
+  .e-nav{display:flex;flex-direction:column;gap:2px;}
+  .e-nav a{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#4a5568;padding:8px 10px;border-radius:9px;transition:.16s;}
+  .e-nav a:hover{background:rgba(79,124,255,.08);color:#1f3a8a;}
+  .e-nav a.on{background:linear-gradient(135deg,rgba(79,124,255,.16),rgba(20,184,166,.10));color:#1e40af;font-weight:600;box-shadow:inset 0 0 0 1px rgba(79,124,255,.22);}
+  .e-nav a s{width:6px;height:6px;border-radius:2px;background:#c7d2e2;display:block;text-decoration:none;}
+  .e-nav a.on s{background:#4f7cff;box-shadow:0 0 8px rgba(79,124,255,.8);}
+  .e-railFoot{margin-top:auto;display:flex;flex-direction:column;gap:8px;}
+  .e-mini{background:rgba(255,255,255,.72);border:1px solid #fff;border-radius:12px;padding:10px 12px;
+    box-shadow:0 8px 22px -16px rgba(16,24,39,.4);}
+  .e-mini .k{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#8798ad;font-family:var(--mono);}
+  .e-mini .v{font-size:13.5px;color:#25303f;margin-top:2px;}
+  .e-main{padding:22px 26px 44px;min-width:0;}
+  .e-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;}
+  .e-head h1{margin:0;font-size:23px;font-weight:800;letter-spacing:-.01em;}
+  .e-head p{margin:4px 0 0;font-size:12.5px;color:#6b7a90;font-family:var(--mono);}
+  .e-head .tools{display:flex;gap:8px;}
+  .e-search{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.8);
+    border:1px solid rgba(16,24,39,.08);border-radius:10px;padding:8px 12px;min-width:210px;}
+  .e-search input{border:0;outline:0;background:0;font-family:inherit;font-size:13px;width:100%;color:#25303f;}
+  .e-search input::placeholder{color:#9aa9bd;}
+  .e-card{background:rgba(255,255,255,.74);border:1px solid #fff;border-radius:16px;
+    padding:16px 18px;backdrop-filter:blur(12px);
+    box-shadow:0 14px 34px -24px rgba(16,24,39,.45);transition:.22s;}
+  .e-card:hover{transform:translateY(-2px);box-shadow:0 18px 40px -24px rgba(79,124,255,.45);}
+  .e-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px;}
+  .e-kpi{position:relative;overflow:hidden;}
+  .e-kpi .sbar{position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#4f7cff,#14b8a6);}
+  .e-kpi .sp{position:absolute;right:14px;bottom:11px;opacity:.75;pointer-events:none;}
+  .e-kpi .k{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#8798ad;font-family:var(--mono);display:flex;align-items:center;gap:6px;}
+  .e-kpi .k s{width:6px;height:6px;border-radius:2px;background:#4f7cff;display:block;}
+  .e-kpi .v{font-family:var(--mono);font-size:28px;font-weight:700;margin-top:6px;color:#16202e;letter-spacing:-.02em;}
+  .e-kpi .v small{font-size:12px;color:#8b9aad;font-weight:400;margin-left:3px;}
+  .e-kpi .note{font-size:11.5px;color:#8798ad;margin-top:2px;}
+  .e-grid{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:14px;align-items:start;}
+  .e-panelH{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;}
+  .e-panelH h2{margin:0;font-size:14.5px;font-weight:700;}
+  .e-panelH span{font-size:11.5px;color:#8798ad;font-family:var(--mono);}
+  .e-item{display:flex;gap:11px;padding:9px 8px;border-radius:10px;transition:.16s;}
+  .e-item:hover{background:rgba(79,124,255,.07);}
+  .e-item .chip{flex:none;font-family:var(--mono);font-size:10px;letter-spacing:.08em;padding:2px 6px;border-radius:5px;
+    background:rgba(79,124,255,.12);color:#2f56c7;margin-top:3px;}
+  .e-item.note .chip{background:rgba(20,184,166,.14);color:#0f766e;}
+  .e-item .tx{min-width:0;flex:1;}
+  .e-item .tx b{font-size:14px;font-weight:600;color:#1b2432;}
+  .e-item .tx p{margin:2px 0 0;font-size:12.5px;color:#6b7a90;
+    display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
+  .e-item .ago{flex:none;font-family:var(--mono);font-size:11px;color:#9aa9bd;padding-top:4px;}
+  .e-tag{display:inline-block;font-size:12px;padding:3px 9px;border-radius:7px;margin:3px 5px 3px 0;
+    background:rgba(16,24,39,.045);color:#3c4a5e;border:1px solid rgba(16,24,39,.06);}
+  .e-tag b{color:#4f7cff;margin-left:4px;font-family:var(--mono);font-size:11px;}
+  .e-bars{display:flex;align-items:flex-end;gap:8px;height:74px;margin-top:6px;}
+  .e-bars i{position:relative;flex:1;display:block;border-radius:5px 5px 3px 3px;
+    background:linear-gradient(180deg,#4f7cff,rgba(79,124,255,.16));}
+  .e-bars i.hi{background:linear-gradient(180deg,#14b8a6,rgba(20,184,166,.18));}
+  .e-bars i s{position:absolute;top:-15px;left:0;right:0;text-align:center;
+    font-family:var(--mono);font-size:10px;color:#7b8ca1;text-decoration:none;}
+  .e-barLb{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:#9aa9bd;margin-top:6px;}
+  .e-foot{margin-top:22px;text-align:center;font-size:11.5px;color:#94a3b8;font-family:var(--mono);}
+
+  /* ==================================================================
+     F · 终端面板
+     ================================================================== */
+  body[data-view="f"]{background:#0b0d0f;color:#c2d0d6;
+    font-family:var(--mono),"PingFang SC","Microsoft YaHei",monospace;}
+  .f-wrap{min-height:100vh;padding-top:46px;display:flex;flex-direction:column;}
+  .f-bar{display:flex;align-items:center;gap:16px;padding:10px 16px;font-size:12px;
+    background:#0f1316;border-bottom:1px solid #1b2327;color:#7f9099;}
+  .f-bar .pr{color:#4ade80;}
+  .f-bar .path{color:#22d3ee;}
+  .f-bar .sep{color:#2f3a40;}
+  .f-bar .stat{display:flex;align-items:center;gap:5px;}
+  .f-bar .stat i{width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;}
+  .f-bar .right{margin-left:auto;display:flex;gap:14px;font-size:11.5px;color:#61727b;}
+  .f-main{flex:1;display:grid;grid-template-columns:302px minmax(0,1fr) 302px;gap:12px;padding:14px 16px 18px;align-items:stretch;min-height:0;}
+  .f-panel{background:#0e1215;border:1px solid #1b2327;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;min-height:0;}
+  .f-panelH{display:flex;align-items:center;gap:8px;padding:7px 11px;font-size:11.5px;
+    background:#12171b;border-bottom:1px solid #1b2327;color:#5f8ba0;letter-spacing:.03em;}
+  .f-panelH b{color:#8fb6c8;font-weight:500;}
+  .f-panelH .n{margin-left:auto;color:#3f5560;}
+  .f-panelB{padding:9px 11px;font-size:12px;line-height:1.85;overflow:auto;flex:1;}
+  .f-line{display:flex;gap:9px;padding:2px 6px;border-radius:3px;transition:.12s;}
+  .f-line:hover{background:#141c21;}
+  .f-t{flex:none;color:#4d6672;width:56px;}
+  .f-h{color:#7ee0ff;flex:none;width:auto;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .f-d{color:#8a9da6;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .f-row{display:flex;gap:8px;padding:2px 6px;border-radius:3px;}
+  .f-row:hover{background:#141c21;color:#dbe9ee;}
+  .f-idx{color:#3f5560;flex:none;width:18px;}
+  .f-title{color:#d5e6ee;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .f-tag{color:#4ade80;flex:none;font-size:11px;}
+  .f-mo{color:#546a74;flex:none;font-size:11px;width:34px;text-align:right;}
+  .f-json{color:#8a9da6;}
+  .f-json .key{color:#22d3ee;}
+  .f-json .num{color:#f59e0b;}
+  .f-status div{display:flex;justify-content:space-between;color:#8a9da6;}
+  .f-status .ok{color:#4ade80;}
+  .f-cursor{display:inline-block;width:7px;height:13px;background:#22d3ee;vertical-align:-2px;
+    animation:blinkF 1.1s steps(1) infinite;}
+  @keyframes blinkF{50%{opacity:0}}
+  .f-cmd{color:#61727b;font-size:11.5px;padding:4px 6px 6px;}
+  .f-cmd b{color:#8fb6c8;font-weight:500;}
+  .f-spark{padding:2px 6px 8px;}
+  .f-spark div{display:flex;align-items:center;gap:8px;font-size:11px;color:#4d6672;margin:4px 0;}
+  .f-spark div span:first-child{width:22px;flex:none;}
+  .f-spark div i{flex:1;height:7px;border-radius:2px;background:#161d22;overflow:hidden;font-style:normal;}
+  .f-spark div i b{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#4f7cff);}
+  .f-spark div em{width:20px;text-align:right;color:#6b8390;font-style:normal;font-size:10.5px;}
+  .f-gauge{padding:2px 6px 8px;}
+  .f-gauge div{display:flex;align-items:center;gap:8px;font-size:11px;color:#8a9da6;margin:5px 0;}
+  .f-gauge div span:first-child{width:56px;flex:none;color:#4d6672;}
+  .f-gauge div i{flex:1;height:9px;border-radius:2px;background:#161d22;overflow:hidden;font-style:normal;position:relative;}
+  .f-gauge div i b{display:block;height:100%;background:linear-gradient(90deg,rgba(34,211,238,.85),rgba(79,124,255,.75));}
+  .f-gauge div em{width:30px;text-align:right;font-style:normal;color:#6b8390;font-size:10.5px;}
+  .f-input{margin:0 16px 16px;padding:7px 11px;border:1px solid #1b2327;border-radius:6px;
+    background:#0e1215;font-size:12px;color:#61727b;display:flex;align-items:center;gap:8px;}
+  .f-input .c{color:#4ade80;}
+
+  /* ============ 响应式 ============ */
+  @media (max-width:1280px){
+    .e-bars{height:58px;}
+  }
+  @media (max-width:1180px){
+    .d-main{grid-template-columns:repeat(6,minmax(0,1fr));}
+    .d-kpi{grid-column:span 3;}
+    .d-stream{grid-column:span 6;}
+    .d-side{grid-column:span 6;}
+    .d-heat{grid-column:span 6;}
+    .f-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+    .f-panel:nth-child(3){grid-column:span 2;}
+    .e-grid{grid-template-columns:minmax(0,1fr);}
+    .e-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+  @media (max-width:860px){
+    #protoBar{height:auto;padding:8px 12px;flex-wrap:wrap;gap:8px;}    #protoBar .l{font-size:12px;}
+    .d-wrap,.e-wrap{min-height:0;}
+    .d-main{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px;}
+    .d-stream,.d-side,.d-heat{grid-column:span 2;}
+    .d-kpi{grid-column:span 1;}
+    .d-nav,.d-clock{display:none;}
+    .e-shell{grid-template-columns:minmax(0,1fr);}
+    .e-rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px;
+      border-right:0;border-bottom:1px solid rgba(16,24,39,.07);padding:10px 12px;}
+    .e-brand{padding:0 10px 0 4px;}
+    .e-nav{flex-direction:row;flex-wrap:wrap;}
+    .e-railFoot{display:none;}
+    .e-main{padding:16px 14px 30px;}
+    .f-main{grid-template-columns:minmax(0,1fr);padding:10px;}
+    .f-panel:nth-child(3){grid-column:span 1;}
+  }
+</style>
+<!-- 与主题同源：src/Ankia-Theme.ejs 用的就是 lunar-javascript 1.7.2，全局 Lunar -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.7.2/lunar.min.js"></script>
+</head>
+<body data-view="d">
+
+<div id="protoBar">
+  <div class="l"><span class="dot"></span>仪表盘方向 · <b>示例数据</b> · 图表为示意，真实数据由 Trilium / Umami 提供</div>
+  <div class="pb-tabs">
+    <button data-v="d" class="on">D · 深色数据舱</button>
+    <!-- E/F 两版已定稿为不采用，代码保留但不再出现在切换栏
+    <button data-v="e">E · 玻璃控制台</button>
+    <button data-v="f">F · 终端面板</button>
+    -->
+  </div>
+  <div class="pb-tabs pb-pages">
+    <button data-page="home" class="on">首页</button>
+    <button data-page="recent">说说</button>
+    <button data-page="timeline">归档</button>
+    <button data-page="tag">标签页</button>
+    <button data-page="flinks">友链</button>
+    <button data-page="board">留言板</button>
+    <button data-page="about">关于</button>
+    <button data-page="post">文章详情</button>
+  </div>
+  <div class="pb-tabs pb-models">
+    <small>形象</small>
+    <button data-model="koharu" class="on">小春</button>
+    <button data-model="izumi">和泉</button>
+    <button data-model="hibiki">响</button>
+    <button data-model="nico">妮可</button>
+  </div>
+  <div class="pb-tabs pb-widget">
+    <button id="pbL2d" class="on" title="Live2D 看板娘 · 默认开启，点此关闭">看板娘</button>
+  </div>
+</div>
+
+<div id="app"></div>
+
+<script>
+/* ===================== 数据（取自现有站点） ===================== */
+var POSTS = [
+  { t: "C++独占资源句柄（FILE*/socket/HANDLE）裸成员陷阱",
+    d: "类中保存 FILE*、socket fd、Windows HANDLE 这类独占系统资源，析构释放但不处理拷贝控制。",
+    tag: "C++", ago: "3个月前", mo: "3mo" },
+  { t: "几种常用 ACM 模版",
+    d: "为了提高输入输出速度，可以在开头加上 std::ios::sync_with_stdio(false)。",
+    tag: "C++", ago: "4个月前", mo: "4mo" },
+  { t: "通过 MSBuild 控制编译顺序",
+    d: "点击对应按钮即可实现对应功能，开始编译后也可以再次点击进行停止。",
+    tag: "应用软件", ago: "5个月前", mo: "5mo" },
+  { t: "C++ 之智能指针",
+    d: "《C++ Primer（第五版）》相关章节整理：为了更安全地使用动态内存，标准库提供了智能指针。",
+    tag: "C++", ago: "5个月前", mo: "5mo" },
+  { t: "C++ 之泛型算法",
+    d: "大多数算法定义在头文件 algorithm 中，numeric 中定义了一组数值泛型算法。",
+    tag: "C++", ago: "6个月前", mo: "6mo" }
+];
+
+var NOTES = [
+  { t: "03 - 周四", d: "又拍云联盟终于是结束了，可惜了，没有免费的又拍云 CDN 可用了。", ago: "3个月前", mo: "3mo" },
+  { t: "21 - 周二 关于 Certimate", d: "免费 SSL 证书有效期缩短之后，切证书变频繁，Certimate 可以自动续期、部署。", ago: "8个月前", mo: "8mo" },
+  { t: "11 - 周四 AI 幻觉", d: "这几天 Flutter 学习内容，豆包的幻觉越来越严重了，总是给出错误的内容。", ago: "1年前", mo: "1y" },
+  { t: "28 - 周二 记一个关于本博客离奇的问题", d: "突然发现博客搜索无响应，F12 一看笔记搜索接口返回 403。", ago: "1年前", mo: "1y" },
+  { t: "09 - 周四 国庆假期结束了", d: "🔒 密码访问", ago: "1年前", mo: "1y" },
+  { t: "29 - 周一 还是兼职", d: "因为要做兼职办了营业执照、注册抖店，最后兼职不了了之。", ago: "1年前", mo: "1y" },
+  { t: "19 - 周四 日志告警", d: "跨机日志终于收口到一个入口，抓取失败、落库失败都会推一条微信。", ago: "1.5年前", mo: "1.5y" },
+  { t: "07 - 周三 备份脚本", d: "把日常备份跑通了，只在自己机器上跑，密钥不进云包。", ago: "1.5年前", mo: "1.5y" },
+  { t: "26 - 周五 主题首页改版", d: "文章和说说放主栏，其余模块收进右栏，先出一版原型看看。", ago: "2年前", mo: "2y" }
+];
+
+var TAGS = [
+  { n: "Flutter", c: 29 }, { n: "C++", c: 14 }, { n: "Python", c: 6 },
+  { n: "Docker", c: 3 }, { n: "应用软件", c: 2 }, { n: "Vue", c: 2 }, { n: "Windows", c: 1 }
+];
+
+/* 近一年热力（52 周 × 7 = 364 格）：确定性伪随机，近 13 周置零以贴近“最近三个月没更新”的实况（示例数据） */
+function heat() {
+  var seed = 20261228, out = [];
+  function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+  for (var i = 0; i < 364; i++) {
+    if (i >= 273) { out.push(0); continue; }
+    var mid = 1 - Math.abs(i - 175) / 175;
+    var p = 0.26 + mid * 0.46, r = rnd();
+    out.push(r > p ? 0 : (r < p * 0.34 ? 3 : (r < p * 0.66 ? 2 : 1)));
+  }
+  return out;
+}
+
+var SPARK = [3, 5, 4, 8, 6, 9, 7, 11, 9, 12];
+
+function sparkline(vals, color) {
+  var w = 62, h = 20, max = Math.max.apply(null, vals), pts = [];
+  vals.forEach(function (v, i) {
+    var x = (i / (vals.length - 1)) * w;
+    var y = h - (v / max) * (h - 2) - 1;
+    pts.push(x.toFixed(1) + "," + y.toFixed(1));
+  });
+  return '<svg class="spark" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" fill="none">'
+    + '<polyline points="' + pts.join(" ") + '" stroke="' + color + '" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>'
+    + '<circle cx="' + w + '" cy="' + (h - (vals[vals.length - 1] / max) * (h - 2) - 1).toFixed(1) + '" r="2" fill="' + color + '"/>'
+    + '</svg>';
+}
+
+/* ===================== D · 深色数据舱（v5：左信息栏 / 中主体双列 / 右辅助栏） ===================== */
+var PETAL_CLASS = { spring: 'q-p-sakura', summer: 'q-p-lotus', autumn: 'q-p-maple', winter: 'q-p-snow' };
+
+/* 平台图标：path 原样取自 src/Ankia-Theme.ejs 的 Simple Icons SVG，正式模板直接复用同一份 */
+var ICONS = {
+  github: 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12',
+  rss: 'M19.199 24C19.199 13.467 10.533 4.8 0 4.8V0c13.165 0 24 10.835 24 24h-4.801zM3.291 17.415c1.814 0 3.293 1.479 3.293 3.295 0 1.813-1.485 3.29-3.301 3.29C1.47 24 0 22.526 0 20.71s1.475-3.294 3.291-3.295zM15.909 24h-4.665c0-6.169-5.075-11.245-11.244-11.245V8.09c8.727 0 15.909 7.184 15.909 15.91z',
+  zhihu: 'M5.721 0C2.251 0 0 2.25 0 5.719V18.28C0 21.751 2.252 24 5.721 24h12.56C21.751 24 24 21.75 24 18.281V5.72C24 2.249 21.75 0 18.281 0zm1.964 4.078c-.271.73-.5 1.434-.68 2.11h4.587c.545-.006.445 1.168.445 1.171H9.384a58.104 58.104 0 01-.112 3.797h2.712c.388.023.393 1.251.393 1.266H9.183a9.223 9.223 0 01-.408 2.102l.757-.604c.452.456 1.512 1.712 1.906 2.177.473.681.063 2.081.063 2.081l-2.794-3.382c-.653 2.518-1.845 3.607-1.845 3.607-.523.468-1.58.82-2.64.516 2.218-1.73 3.44-3.917 3.667-6.497H4.491c0-.015.197-1.243.806-1.266h2.71c.024-.32.086-3.254.086-3.797H6.598c-.136.406-.158.447-.268.753-.594 1.095-1.603 1.122-1.907 1.155.906-1.821 1.416-3.6 1.591-4.064.425-1.124 1.671-1.125 1.671-1.125zM13.078 6h6.377v11.33h-2.573l-2.184 1.373-.401-1.373h-1.219zm1.313 1.219v8.86h.623l.263.937 1.455-.938h1.456v-8.86z',
+  netease: 'M13.046 9.388a3.919 3.919 0 0 0-.66.19c-.809.312-1.447.991-1.666 1.775a2.269 2.269 0 0 0-.074.81c.048.546.333 1.05.764 1.35a1.483 1.483 0 0 0 2.01-.286c.406-.531.355-1.183.24-1.636-.098-.387-.22-.816-.345-1.249a64.76 64.76 0 0 1-.269-.954zm-.82 10.07c-3.984 0-7.224-3.24-7.224-7.223 0-.98.226-3.02 1.884-4.822A7.188 7.188 0 0 1 9.502 5.6a.792.792 0 1 1 .587 1.472 5.619 5.619 0 0 0-2.795 2.462 5.538 5.538 0 0 0-.707 2.7 5.645 5.645 0 0 0 5.638 5.638c1.844 0 3.627-.953 4.542-2.428 1.042-1.68.772-3.931-.627-5.238a3.299 3.299 0 0 0-1.437-.777c.172.589.334 1.18.494 1.772.284 1.12.1 2.181-.519 2.989-.39.51-.956.888-1.592 1.064a3.038 3.038 0 0 1-2.58-.44 3.45 3.45 0 0 1-1.44-2.514c-.04-.467.002-.93.128-1.376.35-1.256 1.356-2.339 2.622-2.826a5.5 5.5 0 0 1 .823-.246l-.134-.505c-.37-1.371.25-2.579 1.547-3.007.329-.109.68-.145 1.025-.105.792.09 1.476.592 1.709 1.023.258.507-.096 1.153-.706 1.153a.788.788 0 0 1-.54-.213c-.088-.08-.163-.174-.259-.247a.825.825 0 0 0-.632-.166.807.807 0 0 0-.634.551c-.056.191-.031.406.02.595.07.256.159.597.217.82 1.11.098 2.162.54 2.97 1.296 1.974 1.844 2.35 4.886.892 7.233-1.197 1.93-3.509 3.177-5.889 3.177zM0 12c0 6.627 5.373 12 12 12s12-5.373 12-12S18.627 0 12 0 0 5.373 0 12Z',
+  bilibili: 'M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z',
+  douban: 'M.51 3.06h22.98V.755H.51V3.06Zm20.976 2.537v9.608h-2.137l-1.669 5.76H24v2.28H0v-2.28h6.32l-1.67-5.76H2.515V5.597h18.972Zm-5.066 9.608H7.58l1.67 5.76h5.501l1.67-5.76ZM18.367 7.9H5.634v5.025h12.733V7.9Z',
+  telegram: 'M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z',
+  mail: 'M15.61 12c0 1.99-1.62 3.61-3.61 3.61-1.99 0-3.61-1.62-3.61-3.61 0-1.99 1.62-3.61 3.61-3.61 1.99 0 3.61 1.62 3.61 3.61M12 0C5.383 0 0 5.383 0 12s5.383 12 12 12c2.424 0 4.761-.722 6.76-2.087l.034-.024-1.617-1.879-.027.017A9.494 9.494 0 0 1 12 21.54c-5.26 0-9.54-4.28-9.54-9.54 0-5.26 4.28-9.54 9.54-9.54 5.26 0 9.54 4.28 9.54 9.54a9.63 9.63 0 0 1-.225 2.05c-.301 1.239-1.169 1.618-1.82 1.568-.654-.053-1.42-.52-1.426-1.661V12A6.076 6.076 0 0 0 12 5.93 6.076 6.076 0 0 0 5.93 12 6.076 6.076 0 0 0 12 18.07a6.02 6.02 0 0 0 4.3-1.792 3.9 3.9 0 0 0 3.32 1.805c.874 0 1.74-.292 2.437-.821.719-.547 1.256-1.336 1.553-2.285.047-.154.135-.504.135-.507l.002-.013c.175-.76.253-1.52.253-2.457 0-6.617-5.383-12-12-12',
+  csdn: 'M5.721 0 C2.251 0 0 2.25 0 5.719 V18.28 C0 21.751 2.252 24 5.721 24 h12.56 C21.751 24 24 21.75 24 18.281 V5.72 C24 2.249 21.75 0 18.281 0 z m11.964 20.078 c -2.521127,1.148702 -7.021257,1.063026 -9.257157,-0.176244 -7.032096,-3.897592 -3.327532,-16.95337 4.810503,-16.95337 3.057134,0 6.050353,2.262707 5.362937,4.054083 -0.465835,1.21395 -0.617912,1.214611 -2.654548,0.01154 -4.185044,-2.472166 -7.901445,0.44038 -7.901445,6.190729 0,4.333447 4.53876,6.268816 8.384436,3.575199 0.917507,-0.642647 2.005103,-0.960229 2.416879,-0.705737 1.407412,0.869828 0.750992,3.132363 -1.161605,4.003801 z',
+  gitee: 'M5.721 0 C2.251 0 0 2.25 0 5.719 V18.28 C0 21.751 2.252 24 5.721 24 h12.56 C21.751 24 24 21.75 24 18.281 V5.72 C24 2.249 21.75 0 18.281 0 z m14.304,9.979 c0.84,0 1.204,0.347 1.204,0.743 l0,3.942 c0,2.885 -2.597,5.482 -5.482,5.482 l-11.28,0 c-0.396,0 -0.743,-0.347 -0.743,-0.743 l0,-10.784 c0,-2.885 2.597,-5.482 5.482,-5.482 l10.784,0 c0.396,0 0.742,0.347 0.742,0.743 l-0.001,2.199 c0,0.396 -0.347,0.743 -0.743,0.743 l-10.784,0 c-1.085,0 -2.072,0.905 -2.071,1.993 l0.001,7.193 c0,0.397 0.347,0.744 0.743,0.744 l7.188,0 c1.254,0 2.358,-1.004 2.358,-2.26 l0,-0.182 l0,0 l0,-0.182 c0,0 0,0 0,0 c0,-0.397 -0.347,-0.744 -0.744,-0.744 l-5.367,0 c0,0.001 0,0 0,0 c-0.397,0 -0.744,-0.354 -0.744,-0.747 l0.003,-1.911 c0,-0.396 0.347,-0.743 0.743,-0.743 l8.682,0 z'
+};
+
+function icon(name, size) {
+  return '<svg viewBox="0 0 24 24" width="' + (size || 13) + '" height="' + (size || 13) + '" aria-hidden="true">'
+    + '<title>' + name + '</title><path d="' + ICONS[name] + '"/></svg>';
+}
+
+/* 季节自动判定：12–2 冬 / 3–5 春 / 6–8 夏 / 9–11 秋
+   正式模板沿用原主题逻辑：Lunar 取当前节气，index 0-5 樱 / 6-11 荷 / 12-17 枫 / 18-23 雪 */
+function seasonOfNow() {
+  var m = new Date().getMonth() + 1;
+  return (m === 12 || m <= 2) ? 'winter' : (m <= 5 ? 'spring' : (m <= 8 ? 'summer' : 'autumn'));
+}
+
+/* 日历卡：农历 / 星期 / 节气 / 节日 / 距元旦 全部现算。
+   节气与节日只在「当天」出现——Lunar.getJieQi() 当天不是节气时返回空，
+   早先误用 getPrevJieQi() 会把整个节气区间都标成同一个节气（例如冬至后半个月天天显示冬至）。 */
+function calCardHTML() {
+  var now = new Date();
+  var L = (window.Lunar && Lunar.fromDate) ? Lunar.fromDate(now) : null;
+  var CN = ['日', '一', '二', '三', '四', '五', '六'];
+  var MON = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+  var lunarLine = '', tag = [];
+  if (L) {
+    lunarLine = L.getYearInGanZhi() + '年 ' + L.getMonthInChinese() + '月' + L.getDayInChinese();
+    var jq = L.getJieQi();
+    if (jq) tag.push(jq);
+    var fs = L.getFestivals() || [];
+    if (fs.length) tag.push(fs[0]);
+  }
+  var head = '星期' + CN[now.getDay()] + (tag.length ? ' · ' + tag.join(' / ') : '');
+  var next = new Date(now.getFullYear() + 1, 0, 1);
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var left = Math.round((next - today) / 86400000);
+  var tail = left > 0 ? '距元旦 ' + left + ' 天' : (left === 0 ? '今日元旦' : '');
+  return '<div class="q-cal"><div class="day">' + now.getDate() + '</div>'
+    + '<div class="mt"><b>' + MON[now.getMonth()] + '月 · ' + now.getFullYear() + '</b>'
+    + lunarLine + '<br>' + head + (tail ? '<br>' + tail : '') + '</div></div>';
+}
+
+function petals(season) {
+  var cls = PETAL_CLASS[season] || PETAL_CLASS.winter, out = '';
+  for (var i = 0; i < 52; i++) {
+    var l = (i * 100 / 52 + (i % 5) * 0.9) % 100;
+    var dur = (10 + (i % 7) * 1.6).toFixed(1);
+    var delay = ((i % 13) * 0.9).toFixed(1);
+    out += '<i class="' + cls + '" style="left:' + l.toFixed(1) + '%;'
+      + 'animation-duration:' + dur + 's;animation-delay:-' + delay + 's"></i>';
+  }
+  return out;
+}
+
+/* ============ 全站共用骨架（首页与所有子页面复用，对应 ejs 里同一份模板） ============ */
+var NAV_ITEMS = [['首页', 'home'], ['说说', 'recent'], ['归档', 'timeline'],
+  ['留言板', 'board'], ['友链', 'flinks'], ['关于', 'about'], ['访客统计', 'stat']];
+
+function navHTML(active) {
+  return NAV_ITEMS.map(function (n) {
+    return '<a href="#" data-nav="' + n[1] + '"' + (n[1] === active ? ' class="on"' : '') + '>' + n[0] + '</a>';
+  }).join('');
+}
+
+function topBarHTML(active) {
+  return '<header class="q-top">'
+    + '<div class="q-logo"><i></i>清遥<span>blog console</span></div>'
+    + '<div class="q-topRight">'
+    + '<span class="q-live"><i></i>online</span>'
+    + '<span class="q-clock">CST <b id="dClock">--:--:--</b></span>'
+    + '<nav class="q-nav">' + navHTML(active) + '</nav>'
+    + '<label class="q-search"><input placeholder="搜索笔记 / 标签"><span class="kbd">/</span></label>'
+    + '</div></header>';
+}
+
+function footHTML() {
+  return '<footer class="q-foot">'
+    + '<span>本站已稳定运行：<b id="qUp">--</b></span>'
+    + '<span>Powered by <a href="#">Trilium</a><b> X </b><a href="#">Ankia</a> · '
+    + 'Copyright © 2024–2026</span></footer>';
+}
+
+function meCardHTML() {
+  var SOC = [['github', 'github'], ['rss', 'RSS'], ['zhihu', '知乎'], ['netease', '网易云音乐'],
+    ['bilibili', 'bilibili'], ['douban', '豆瓣'], ['telegram', 'telegram'], ['mail', '邮件'],
+    ['csdn', 'CSDN'], ['gitee', 'Gitee']].map(function (s) {
+    return '<a href="#" title="' + s[1] + '">' + icon(s[0]) + '</a>';
+  }).join('');
+  return '<div class="q-panel q-side q-me">'
+    + '<div class="ava">遥</div>'
+    + '<b>清遥</b><em>@askrabbit</em>'
+    + '<p>通信工程 / C++ 与车载 · 记技术笔记与日常</p>'
+    + '<div class="q-soc">' + SOC + '</div></div>';
+}
+
+function noticeCardHTML() {
+  return '<a class="q-panel q-side" href="#">'
+    + '<div class="q-h"><h2><em>// notice</em>公告</h2><span class="arrow">↗</span></div>'
+    + '<div class="q-txt">首页改版中：文章在左铺满，动态与近一年热力在右，公告与最新评论在左栏，日历 / 访客 / 微博热搜榜在右栏。友链长期开放，换链请走留言板。</div></a>';
+}
+
+function commentCardHTML() {
+  var CM = [
+    ['alice', '主题改版好看，公告位能常驻吗？', '2 天前'],
+    ['bob', '想换友链，邮箱在关于页', '5 天前'],
+    ['carol', '热力图近半年都是空的哈哈', '上周']
+  ].map(function (c) {
+    return '<div class="q-cm"><div class="top"><b>' + c[0] + '</b><em>' + c[2] + '</em></div>'
+      + '<p>' + c[1] + '</p></div>';
+  }).join('');
+  return '<a class="q-panel q-side" href="#">'
+    + '<div class="q-h"><h2><em>// comments</em>最新评论</h2><span class="arrow">↗</span></div>'
+    + CM
+    + '<div class="q-tip">Twikoo 最新 3 条 · 示意</div></a>';
+}
+
+function viewD() {
+  var season = seasonOfNow();   /* 正式版沿用原主题按节气切换，不提供手动开关 */
+
+  /* ---- 左栏：访客统计（umami share 数据，前端直连，无需反代） ---- */
+  var visitCard = '<section class="q-panel q-side q-visit" id="qVisit">'
+    + '<div class="q-h"><h2><em>// visitors</em>访客</h2><span class="arrow">↗</span></div>'
+    + '<div class="grid">'
+    + '<div class="c"><div class="v wait" data-k="act">—</div><div class="k">30m 在线</div></div>'
+    + '<div class="c"><div class="v wait" data-k="pv">—</div><div class="k">30 天 PV</div></div>'
+    + '<div class="c"><div class="v wait" data-k="uv">—</div><div class="k">30 天 UV</div></div>'
+    + '</div>'
+    + '<div class="q-tip" id="qVisitTip">umami share · 前端直连 /stats</div></section>';
+
+  /* ---- 中栏：概览四格 ---- */
+  var kpi = [
+    ['POSTS', POSTS.length, '篇', '平均 2.4mo / 篇', SPARK, '#22d3ee'],
+    ['NOTES', NOTES.length, '条', '最近 3mo', [2, 4, 3, 5, 4, 6, 5, 3, 4, 2], '#a78bfa'],
+    ['TAGS', TAGS.length, '个', '最热：' + TAGS[0].n + ' ' + TAGS[0].c, [1, 2, 4, 3, 5, 5, 6, 6, 7, 7], '#4f7cff'],
+    ['LAST UPDATE', '3', '个月', '距上次发布 · 2026-09', [9, 8, 9, 7, 8, 6, 7, 5, 4, 3], '#22d3ee']
+  ].map(function (k) {
+    return '<div class="q-kpi"><div class="bar"></div>'
+      + '<div class="lb">' + k[0] + '</div>'
+      + '<div class="val">' + k[1] + '<small>' + k[2] + '</small></div>'
+      + '<div class="sub">' + k[3] + '</div>'
+      + sparkline(k[4], k[5]) + '</div>';
+  }).join('');
+
+  /* ---- 中栏左：文章（推荐阅读置顶） ---- */
+  var pinned = [POSTS[0], POSTS[3], POSTS[4]].map(function (p) {
+    return '<a href="#"><s></s><span>' + p.t + '</span><i>' + p.tag + '</i></a>';
+  }).join('');
+  var posts = POSTS.slice(0, 4).map(function (p) {
+    return '<a class="q-post" href="#"><div class="row">'
+      + '<span class="t">' + p.t + '</span>'
+      + '<span class="tg">' + p.tag + '</span>'
+      + '<span class="ago">' + p.ago + '</span></div>'
+      + '<div class="d">' + p.d + '</div></a>';
+  }).join('');
+  var tags = TAGS.map(function (t) {
+    return '<a class="q-tag" href="#">' + t.n + '<b>' + t.c + '</b></a>';
+  }).join('') + '<a class="q-tag all" href="#">全部 →</a>';
+
+  /* ---- 中栏右：动态 ---- */
+  var notes = NOTES.slice(0, 6).map(function (n) {
+    return '<a class="q-note" href="#"><div class="meta"><b>NOTE</b><span>' + n.t + '</span>'
+      + '<span>' + n.ago + '</span></div>'
+      + '<div class="tx">' + n.d + '</div></a>';
+  }).join('');
+
+  /* ---- 左栏：博主卡（原版平台图标，全站共用） ---- */
+  var meCard = meCardHTML();
+
+  /* ---- 左栏：公告 ---- */
+  var noticeCard = noticeCardHTML();
+
+  /* ---- 左栏：热力 ---- */
+  var hs = heat(), cols = '';
+  for (var w = 0; w < 52; w++) {
+    var cells = '';
+    for (var d = 0; d < 7; d++) {
+      var lv = hs[w * 7 + d] || 0;
+      cells += '<div class="q-cell2' + (lv ? ' l' + lv : '') + '"></div>';
+    }
+    cols += '<div class="q-heatCol2">' + cells + '</div>';
+  }
+  var heatCard = '<a class="q-panel q-side" href="#">'
+    + '<div class="q-h"><h2><em>// heatmap</em>近一年更新</h2><span class="arrow">↗</span></div>'
+    + '<div class="q-heatWrap2">' + cols + '</div>'
+    + '<div class="q-heatRow"><span>近30天<b>0</b></span><span>近90天<b>0</b></span>'
+    + '<span>一年<b>11</b></span></div>'
+    + '<div class="q-heatLegend"><span>少</span>'
+    + '<i style="background:rgba(255,255,255,.05)"></i>'
+    + '<i style="background:rgba(34,211,238,.26)"></i>'
+    + '<i style="background:rgba(34,211,238,.52)"></i>'
+    + '<i style="background:rgba(34,211,238,.88)"></i>'
+    + '<span>多</span><span style="margin-left:3px">· 每格一天</span></div></a>';
+
+  /* ---- 右栏：日历 ---- */
+  var calCard = '<a class="q-panel q-side" href="#">'
+    + '<div class="q-h"><h2><em>// calendar</em>日历</h2><span class="arrow">↗</span></div>'
+    + calCardHTML()
+    + '<div class="q-tip">农历 / 节气取自 Lunar（原主题同源）</div></a>';
+
+  /* ---- 右栏：微博热搜（真实接口 /wbhot，字段 Ranking / Title / Hot / Link） ---- */
+  var HOT = [
+    { r: '1', t: '元旦假期出行高峰', h: '412 万' },
+    { r: '2', t: '今年最后一个工作日', h: '287 万' },
+    { r: '3', t: '跨年倒计时去哪', h: '196 万' },
+    { r: '4', t: 'C++ 依旧难替代', h: '88 万' },
+    { r: '5', t: '冬天第一场雪', h: '63 万' },
+    { r: '6', t: '年末加班图鉴', h: '58 万' },
+    { r: '7', t: '年度关键词', h: '51 万' },
+    { r: '8', t: '回家最早的票', h: '43 万' },
+    { r: '9', t: '深夜食堂又重播', h: '36 万' },
+    { r: '10', t: '旧电脑还能救吗', h: '28 万' }
+  ];
+  var hotCard = '<div class="q-panel q-side">'
+    + '<div class="q-h"><h2><em>// weibo</em>微博热搜榜Top10</h2><span class="arrow">↗</span></div>'
+    + '<div class="q-hot">' + HOT.map(function (h) {
+      return '<a href="#" target="_blank"><s>' + h.r + '</s><span>' + h.t + '</span><i>' + h.h + '</i></a>';
+    }).join('') + '</div>'
+    + '<div class="q-tip">fetch(\'/wbhot\') · 示例数据</div></div>';
+
+  /* ---- 左栏：最新评论（全站共用） ---- */
+  var commentCard = commentCardHTML();
+
+  return '<div class="q-wrap"><div class="q-bg"></div>'
+    + '<div class="q-snow" id="qSnow">' + petals(season) + '</div>'
+
+    + topBarHTML('home')
+
+    + '<div class="q-shell">'
+
+    + '<aside class="q-rail q-railL">' + meCard + noticeCard + commentCard + '</aside>'
+
+    + '<main class="q-mid">'
+    + '<section class="q-panel q-ov">'
+    + '<div class="q-head"><div><h1>概览<small>overview</small></h1>'
+    + '<p>posts ' + POSTS.length + ' · notes ' + NOTES.length + ' · tags ' + TAGS.length + ' · update 3mo ago</p></div></div>'
+    + '<div class="q-kpis">' + kpi + '</div>'
+    + '</section>'
+    + '<div class="q-cols">'
+
+    + '<section class="q-panel">'
+    + '<div class="q-h"><h2><em>// posts</em>文章</h2><a class="more" href="#">归档 12 篇 →</a></div>'
+    + '<div class="q-pin"><div class="pt">置顶 · <b>推荐阅读</b><span style="margin-left:auto">受 enableRecommendedReading 控制</span></div>'
+    + pinned + '</div>'
+    + posts
+    + '<div class="q-tagbar"><span class="lb">TAGS</span>' + tags + '</div>'
+    + '</section>'
+
+    + '<div class="q-colR2">'
+    + '<section class="q-panel">'
+    + '<div class="q-h"><h2><em>// notes</em>动态</h2><a class="more" href="#">全部 →</a></div>'
+    + notes + '</section>'
+    + heatCard
+    + '</div>'
+
+    + '</div>'
+
+    + footHTML()
+    + '</main>'
+
+    + '<aside class="q-rail q-railR">' + calCard + visitCard + hotCard + '</aside>'
+
+    + '</div></div>';
+}
+
+/* ===================== E · 玻璃控制台 ===================== */
+function viewE() {
+  var feed = [];
+  var mix = [["note", 0], ["post", 0], ["note", 1], ["post", 1], ["note", 2], ["post", 2]];
+  mix.forEach(function (m) {
+    var isNote = m[0] === "note";
+    var o = isNote ? NOTES[m[1]] : POSTS[m[1]];
+    feed.push('<div class="e-item' + (isNote ? ' note' : '') + '">'
+      + '<span class="chip">' + (isNote ? 'NOTE' : 'POST') + '</span>'
+      + '<div class="tx"><b>' + o.t + '</b><p>' + o.d + '</p></div>'
+      + '<span class="ago">' + o.ago + '</span></div>');
+  });
+
+  var eSpark = [
+    [3, 5, 4, 8, 6, 9, 7, 11], [2, 4, 3, 5, 4, 6, 5, 7],
+    [1, 2, 4, 3, 5, 5, 6, 7], [9, 8, 9, 7, 8, 6, 7, 5]
+  ];
+  var kpi = [
+    ['文章', POSTS.length, '篇', '归档 5 篇技术笔记'],
+    ['说说', NOTES.length, '条', '最新 3 个月前'],
+    ['标签', TAGS.length, '个', 'Flutter 最多 · 29'],
+    ['最近更新', '3', '月前', '2026-09 下旬']
+  ].map(function (k, i) {
+    return '<div class="e-card e-kpi"><div class="sbar"></div>'
+      + '<div class="k"><s></s>' + k[0] + '</div>'
+      + '<div class="v">' + k[1] + '<small>' + k[2] + '</small></div>'
+      + '<div class="note">' + k[3] + '</div>'
+      + '<div class="sp">' + sparkline(eSpark[i], i === 3 ? '#14b8a6' : '#4f7cff') + '</div></div>';
+  }).join('');
+
+  var tagHtml = TAGS.map(function (t) { return '<a class="e-tag" href="#">' + t.n + '<b>' + t.c + '</b></a>'; }).join('');
+
+  var notes = NOTES.slice(0, 3).map(function (n) {
+    return '<div class="e-item note"><span class="chip">NOTE</span>'
+      + '<div class="tx"><b>' + n.t + '</b><p>' + n.d + '</p></div>'
+      + '<span class="ago">' + n.ago + '</span></div>';
+  }).join('');
+
+  var vals = [4, 6, 5, 9, 7, 12];
+  var bars = vals.map(function (v, i) {
+    return '<i' + (i === vals.length - 1 ? ' class="hi"' : '')
+      + ' style="height:' + (v / 12 * 86) + '%"><s>' + v + '</s></i>';
+  }).join('');
+
+  return '<div class="e-wrap"><div class="e-bg"></div><div class="e-shell">'
+    + '<aside class="e-rail">'
+    + '<div class="e-brand"><i></i>清遥</div>'
+    + '<nav class="e-nav">'
+    + '<a href="#" class="on"><s></s>概览</a><a href="#"><s></s>文章</a><a href="#"><s></s>说说</a><a href="#"><s></s>归档</a><a href="#"><s></s>标签</a><a href="#"><s></s>留言板</a><a href="#"><s></s>关于</a>'
+    + '</nav>'
+    + '<div class="e-railFoot">'
+    + '<div class="e-mini"><div class="k">today</div><div class="v">2026-12-28 · 周一</div></div>'
+    + '<div class="e-mini"><div class="k">uptime</div><div class="v">2 年 118 天</div></div>'
+    + '</div></aside>'
+    + '<main class="e-main">'
+    + '<div class="e-head"><div><h1>概览</h1><p>posts 5 · notes 6 · tags 7 · updated 3mo ago</p></div>'
+    + '<div class="tools"><span style="align-self:center;font-family:var(--mono);font-size:11px;color:#0f766e;background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.25);border-radius:6px;padding:3px 8px">● FEED WARM</span>'
+    + '<label class="e-search"><input placeholder="搜索笔记 / 标签…"></label></div></div>'
+    + '<div class="e-kpis">' + kpi + '</div>'
+    + '<div class="e-grid">'
+    + '<section class="e-card"><div class="e-panelH"><h2>最近动态</h2><span>POST + NOTE</span></div>' + feed.join('') + '</section>'
+    + '<div style="display:flex;flex-direction:column;gap:14px">'
+    + '<section class="e-card"><div class="e-panelH"><h2>最近说说</h2><a href="#" style="font-size:11.5px;color:#4f7cff">全部 →</a></div>' + notes + '</section>'
+    + '<section class="e-card"><div class="e-panelH"><h2>更新节奏</h2><span>近 6 月 · 示例</span></div>'
+    + '<div class="e-bars">' + bars + '</div>'
+    + '<div class="e-barLb"><span>7月</span><span>8月</span><span>9月</span><span>10月</span><span>11月</span><span>12月</span></div></section>'
+    + '<section class="e-card"><div class="e-panelH"><h2>标签</h2><span>7</span></div>' + tagHtml + '</section>'
+    + '<section class="e-card"><div class="e-panelH"><h2>入口</h2><span>QUICK</span></div>'
+    + '<div><a class="e-tag" href="#">归档</a><a class="e-tag" href="#">友链</a><a class="e-tag" href="#">留言板</a><a class="e-tag" href="#">关于</a><a class="e-tag" href="#">RSS</a></div></section>'
+    + '</div></div>'
+    + '<div class="e-foot">= 本站运行 2 年 118 天 · Powered by Trilium Notes &amp; Ankia Theme =</div>'
+    + '</main></div></div>';
+}
+
+/* ===================== F · 终端面板 ===================== */
+function viewF() {
+  var noteLines = NOTES.map(function (n) {
+    return '<div class="f-line"><span class="f-t">[' + n.mo + ']</span>'
+      + '<span class="f-h">' + n.t + '</span>'
+      + '<span class="f-d">' + n.d + '</span></div>';
+  }).join('');
+
+  var postRows = POSTS.map(function (p, i) {
+    return '<div class="f-row"><span class="f-idx">' + ('0' + (i + 1)).slice(-2) + '</span>'
+      + '<span class="f-title">' + p.t + '</span>'
+      + '<span class="f-tag">#' + p.tag + '</span>'
+      + '<span class="f-mo">' + p.mo + '</span></div>';
+  }).join('');
+
+  var json = TAGS.map(function (t) { return '<div class="f-json">  <span class="key">"' + t.n + '"</span>: <span class="num">' + t.c + '</span>,</div>'; }).join('');
+
+  var rhythmVals = [4, 6, 5, 9, 7, 12];
+  var rhythm = rhythmVals.map(function (v, i) {
+    var m = ['07', '08', '09', '10', '11', '12'][i];
+    return '<div><span>' + m + '</span><i><b style="width:' + (v / 12 * 100) + '%"></b></i><em>' + v + '</em></div>';
+  }).join('');
+
+  var gaugeRows = [['posts', 42, '5'], ['notes', 55, '6'], ['tags', 78, '7']].map(function (g) {
+    return '<div><span>' + g[0] + '</span><i><b style="width:' + g[1] + '%"></b></i><em>' + g[2] + '</em></div>';
+  }).join('');
+
+  return '<div class="f-wrap">'
+    + '<div class="f-bar"><span class="pr">qingyao@trilium</span><span class="sep">:</span><span class="path">~/blog</span><span class="sep">$</span><span>watch --feed</span>'
+    + '<span class="sep">|</span><span class="stat"><i></i>up 2y 118d</span>'
+    + '<div class="right"><span>posts=5</span><span>notes=6</span><span>tags=7</span><span id="fClock">--:--</span></div></div>'
+    + '<div class="f-main">'
+    + '<section class="f-panel"><div class="f-panelH"><b>tail -f</b> ./recent_notes<span class="n">6 lines</span></div>'
+    + '<div class="f-panelB">' + noteLines
+    + '<div class="f-cmd">^C &nbsp;signal caught, closing stream<span class="f-cursor"></span></div></div></section>'
+    + '<section class="f-panel"><div class="f-panelH"><b>ls -lt</b> ./posts<span class="n">5 items · newest first</span></div>'
+    + '<div class="f-panelB">' + postRows
+    + '<div class="f-cmd" style="margin-top:9px">$ rhythm --last 6mo <span style="color:#3f5560"># 示例</span></div>'
+    + '<div class="f-spark">' + rhythm + '</div>'
+    + '<div class="f-cmd">$ open ./timeline &nbsp;<span style="color:#22d3ee"># 归档</span></div></div></section>'
+    + '<section class="f-panel"><div class="f-panelH"><b>cat</b> ./tags.json<span class="n">7 keys</span></div>'
+    + '<div class="f-panelB"><div class="f-json">{</div>' + json + '<div class="f-json">}</div>'
+    + '<div class="f-cmd" style="margin-top:8px">$ status --brief</div>'
+    + '<div class="f-status">'
+    + '<div><span>build</span><span class="ok">ok</span></div>'
+    + '<div><span>ssl cert</span><span class="ok">valid</span></div>'
+    + '<div><span>last deploy</span><span>2026-12-20</span></div>'
+    + '<div><span>feed cache</span><span class="ok">warm</span></div>'
+    + '</div>'
+    + '<div class="f-cmd" style="margin-top:6px">$ usage --by type</div>'
+    + '<div class="f-gauge">' + gaugeRows + '</div>'
+    + '<div class="f-cmd">$ <span style="color:#22d3ee">■</span> 仪表盘 · 终端风</div>'
+    + '</div></section>'
+    + '</div>'
+    + '<div class="f-input"><span class="c">$</span><span>feed --newest</span><span style="margin-left:auto;color:#3f5560">tab ⇥ · ↑ history</span><span class="f-cursor"></span></div>'
+    + '</div>';
+}
+
+/* ===================== 子页面（同一套皮肤套到 Trilium 各类笔记页） ===================== */
+var FRIENDS = [
+  { n: '东东的小黑盒', d: '生活未必似你所见，散记、图与偶尔的技术折腾。', u: 'https://www.ankia.top' },
+  { n: 'iMaeGoo’sBlog', d: '虹墨空间站，前端与效率工具的长期坑位。', u: 'https://www.imaegoo.com' }
+];
+var FLINK_NOTICE = '本站友链只收录以原创为主、可正常访问的个人博客；长期停更或改版失效的会先移出，恢复后再加回。互换请走留言板或邮件。';
+var FLINK_SELF = { title: '清遥小站', link: 'https://blog.askrabbit.net', img: 'https://blog.askrabbit.net/avatar.png', des: '通信工程 / C++ / 车载与算法，记点笔记与日常。' };
+
+/* 归档：只含文章（不含说说），与原站 timeline 一致 */
+var ARCHIVE = [
+  { y: '2026', items: [
+    { dt: '12-24', t: 'C++独占资源句柄（FILE*/socket/HANDLE）裸成员陷阱', tag: 'C++', d: '类中保存 FILE*、socket fd、Windows HANDLE 这类独占系统资源，析构释放但不处理拷贝控制。' },
+    { dt: '11-19', t: '几种常用 ACM 模版', tag: 'C++', d: '为了提高输入输出速度，可以在开头加上 std::ios::sync_with_stdio(false)。' },
+    { dt: '10-27', t: '通过 MSBuild 控制编译顺序', tag: '应用软件', d: '点击对应按钮即可实现对应功能，开始编译后也可以再次点击进行停止。' },
+    { dt: '10-08', t: 'C++ 之智能指针', tag: 'C++', d: '《C++ Primer（第五版）》相关章节整理：为了更安全地使用动态内存，标准库提供了智能指针。' },
+    { dt: '09-02', t: 'C++ 之泛型算法', tag: 'C++', d: '大多数算法定义在头文件 algorithm 中，numeric 中定义了一组数值泛型算法。' }
+  ] },
+  { y: '2025', items: [
+    { dt: '06-18', t: '30天计划第24天-游戏分数与UI', tag: 'Flutter', d: '分数结算、生命值显示与暂停面板，把 UI 层和游戏逻辑拆开写。' },
+    { dt: '06-11', t: '30天计划第22天-游戏动画（SpriteAnimation）', tag: 'Flutter', d: 'Sprite 帧序列 + Ticker 驱动，把一组图切成动画循环。' },
+    { dt: '05-30', t: 'Docker常用命令', tag: 'Docker', d: 'build/run/ps/logs/exec 的日常组合，以及清理悬空镜像的写法。' },
+    { dt: '04-22', t: 'Vue3语法', tag: 'Vue', d: '组合式 API、setup 与 ref/reactive 的差别，顺手记了几个坑。' },
+    { dt: '03-09', t: 'Flutter零基础30天学习计划', tag: 'Flutter', d: '把 30 天拆成环境、Dart、布局、路由、网络、跨端六段，每天一篇。' }
+  ] },
+  { y: '2024', items: [
+    { dt: '11-14', t: 'Vim设置', tag: '应用软件', d: '一份能用的 vimrc：缩进、行号、搜索高亮与插件管理。' },
+    { dt: '09-27', t: 'LinuxC++环境搭建与简单使用', tag: 'C++', d: 'g++/make/gdb 的最小闭环，从写文件到断点调试走一遍。' },
+    { dt: '08-15', t: 'C++之类', tag: 'C++', d: '构造、析构、拷贝与 this 指针，类和对象的基础梳理。' },
+    { dt: '06-03', t: 'pyinstaller命令', tag: 'Python', d: '打包成单文件、加图标、避开控制台窗口的参数组合。' }
+  ] }
+];
+
+
+function pageRecent() {
+  return '<div class="q-nlist">' + NOTES.slice(0, 6).map(function (n) {
+    return '<a class="q-panel q-nrow" href="#"><div class="hd"><b>NOTE</b><span>' + n.t + '</span>'
+      + '<em>' + n.ago + '</em></div><p>' + n.d + '</p></a>';
+  }).join('') + '</div>';
+}
+
+function pageTimeline() {
+  var open = localStorage.getItem('summaryToggleState') !== 'false';
+  return ARCHIVE.map(function (g) {
+    return '<section class="q-panel q-tlg' + (open ? '' : ' noSm') + '">'
+      + '<div class="q-tlH"><span>' + g.y + '</span><em>' + g.items.length + ' 篇</em></div>'
+      + g.items.map(function (o) {
+        return '<a class="q-tlRow" href="#"><span class="dt">' + o.dt + '</span>'
+          + '<span class="bd"><span class="tt">' + o.t + '</span>'
+          + (o.tag ? '<span class="tg">' + o.tag + '</span>' : '')
+          + (o.d ? '<span class="sm">' + o.d + '</span>' : '') + '</span></a>';
+      }).join('')
+      + '</section>';
+  }).join('');
+}
+
+var SUM_TOGGLE = '<label class="q-tgl" for="sumToggle">'
+  + '<input type="checkbox" id="sumToggle">'
+  + '<span class="track"><span class="dot"></span></span>'
+  + '<span class="tx">显示摘要</span></label>';
+
+function pageTag() {
+  return '<div class="q-nlist">' + POSTS.filter(function (p) { return p.tag === 'C++'; })
+    .map(function (p) {
+      return '<a class="q-panel q-nrow" href="#"><div class="hd"><b>POST</b><span>' + p.t + '</span>'
+        + '<em>' + p.ago + '</em></div><p>' + p.d + '</p></a>';
+    }).join('') + '</div>';
+}
+
+function pageFlinks() {
+  var cards = '<div class="q-fgrid">' + FRIENDS.map(function (f) {
+    return '<a class="q-panel q-fcard" href="#" data-u="' + f.u + '">'
+      + '<span class="go">↗</span>'
+      + '<div class="top"><span class="av">' + f.n.charAt(0) + '</span>'
+      + '<div><b>' + f.n + '</b><span class="host">' + f.u.replace(/^https?:\/\//, '') + '</span></div></div>'
+      + '<p>' + f.d + '</p></a>';
+  }).join('') + '</div>';
+
+  function jsonBlock(obj, note) {
+    var lines = Object.keys(obj).map(function (k) {
+      return '  "' + k + '": "' + obj[k] + '"';
+    });
+    return '<pre><code>' + (note ? note : '{' + '\n' + lines.join(',\n') + '\n}') + '</code></pre>';
+  }
+
+  return cards
+    + '<section class="q-panel q-article q-flnote">'
+    + '<blockquote><p>声明：' + FLINK_NOTICE + '</p></blockquote>'
+    + '<h3>我的友链</h3>'
+    + jsonBlock(FLINK_SELF)
+    + '<h3>加入本站友链的格式</h3>'
+    + jsonBlock({}, '{\n  "title": "博客名称",  // 建议 8 个中文字符以内\n  "link": "博客链接",\n  "img": "站长头像",\n  "des": "博客描述"\n}')
+    + '<div class="q-tip">友链数据取自该笔记正文的 JSON（原主题同源），本卡只改样式不改解析</div>'
+    + '</section>';
+}
+
+function ava(n) {
+  var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'>"
+    + "<rect width='40' height='40' fill='#0d2430'/>"
+    + "<text x='20' y='27' font-size='17' font-family='monospace' fill='#8ff2ff' text-anchor='middle'>"
+    + n.charAt(0).toUpperCase() + "</text></svg>";
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+function pageBoard() {
+  var cm = [
+    { n: 'alice', t: '2 天前', c: '主题改版好看，公告位能常驻吗？', m: 1 },
+    { n: 'bob', t: '5 天前', c: '想换友链，邮箱在关于页。', m: 0 },
+    { n: 'carol', t: '上周', c: '热力图近半年都是空的哈哈。', m: 0 }
+  ].map(function (o) {
+    return '<div class="tk-comment' + (o.m ? ' tk-master' : '') + '">'
+      + '<div class="tk-avatar"><img class="tk-avatar-img" src="' + ava(o.n) + '" alt="' + o.n + '"></div>'
+      + '<div class="tk-main">'
+      + '<div class="tk-row"><div class="tk-meta">'
+      + '<a class="tk-nick tk-nick-link" href="#"><strong>' + o.n + '</strong></a>'
+      + (o.m ? '<span class="tk-tag">博主</span>' : '')
+      + '<span class="tk-time">' + o.t + '</span>'
+      + '</div></div>'
+      + '<div class="tk-content"><p>' + o.c + '</p></div>'
+      + '<div class="tk-footer"><span class="tk-action">回复</span><span class="tk-action">点赞</span></div>'
+      + '</div></div>';
+  }).join('');
+
+  return '<section class="q-panel q-article">'
+    + '<blockquote><p>海内存知己，天涯若比邻~</p></blockquote>'
+    + '<div class="q-tkbox"><div class="tk-comments">' + cm + '</div>'
+    + '<div class="tk-submit"><div class="tk-meta-input">'
+    + '<div class="el-input"><input class="el-input__inner" placeholder="昵称"></div>'
+    + '<div class="el-input"><input class="el-input__inner" placeholder="邮箱（不公开）"></div>'
+    + '</div><div class="el-textarea"><textarea class="el-textarea__inner" placeholder="说点什么…"></textarea></div>'
+    + '<div class="tk-send"><button class="el-button el-button--primary">发送</button></div></div></div>'
+    + '<div class="q-tip">评论项全部使用 twikoo@1.6.44 的真实类名（tk-comment / tk-avatar / tk-main / tk-row / tk-meta / tk-nick / tk-time / tk-content），外观由主题 CSS 覆盖该类名实现，未改 twikoo 内部结构</div>'
+    + '</section>';
+}
+
+function pageAbout() {
+  return '<div class="q-panel q-article">'
+    + '<p>兜兜转转，又回到了自建博客。</p>'
+    + '<h2>折腾过的那些站</h2>'
+    + '<p>2021 年看着别人的博客，就想着也弄个自己博客。那会儿凑巧阿里云做活动，新用户可以 98 块租借一年服务器。于是买了服务器，就开始跟着教程、视频，开始了各种捣鼓。</p>'
+    + '<p>那时候建站用的是 WordPress，学着别的站长又是备案、又是捣鼓主题、插件、SEO，一番折腾，看起来很正式，结果并没留下多少有用的内容。</p>'
+    + '<blockquote><p>慢慢地不知道怎么了，总是显示 Nginx 502 Bad Gateway。</p></blockquote>'
+    + '<h2>现在这套</h2>'
+    + '<ul><li>Trilium 做后端，笔记即文章</li><li>主题改自 Ankia，首页按控制台重排</li><li>评论 Twikoo、访问统计 Umami</li></ul>'
+    + '<div class="q-tip">正文 DOM 由 Trilium 的 ck-content 输出，主题只覆盖样式，不改结构</div>'
+    + '</div>';
+}
+
+function pagePost() {
+  return '<div class="q-panel q-article">'
+    + '<div class="q-postMeta"><span class="tg">C++</span><em>3个月前 · 归档于 2026</em></div>'
+    + '<h2>核心现象</h2>'
+    + '<p>类中保存 <code>FILE*</code>、<code>socket fd</code>、Windows <code>HANDLE</code> 这类独占系统资源，析构函数做释放（<code>fclose</code>、<code>closesocket</code>、<code>CloseHandle</code>），但不处理拷贝控制。例如：</p>'
+    + '<pre><code>// 错误写法\nstruct BadFile {\n    FILE* fp;\n    BadFile(const char* p) : fp(std::fopen(p, "rb")) {}\n    ~BadFile() { if (fp) std::fclose(fp); }\n};\n\n// 拷贝一次，析构两次\nBadFile a("x.bin");\nBadFile b = a;</code></pre>'
+    + '<h2>为什么会崩</h2>'
+    + '<p>编译器生成的拷贝构造只是按位复制指针，两个对象持有同一个句柄；先析构的那个把句柄关掉，后析构的再关一次，就是重复释放。</p>'
+    + '<blockquote><p>独占语义的资源，要么禁拷贝，要么做引用计数，不要交给默认生成的四个函数。</p></blockquote>'
+    + '<h2>修法</h2>'
+    + '<ul><li>用 <code>= delete</code> 禁掉拷贝构造与拷贝赋值</li><li>需要移动就补移动构造，移动后把源对象句柄置空</li><li>或者直接交给 <code>std::unique_ptr</code> + 自定义删除器</li></ul>'
+    + '<div class="q-tip">正文示意 · 实际渲染由 Trilium 输出，代码块高亮沿用原主题</div>'
+    + '</div>';
+}
+
+function viewP(kind) {
+  var season = seasonOfNow();
+  var META = {
+    recent: { nav: 'recent', t: '说说', e: 'notes', d: '共 ' + NOTES.length + ' 条 · 按时间倒序', body: pageRecent },
+    timeline: { nav: 'timeline', t: '归档', e: 'archive', d: '按年份归拢文章 · 共 ' + ARCHIVE.reduce(function (a, g) { return a + g.items.length; }, 0) + ' 篇', body: pageTimeline },
+    tag: { nav: '', t: 'C++', e: 'tag', d: '该标签下 ' + POSTS.filter(function (p) { return p.tag === 'C++'; }).length + ' 篇', body: pageTag },
+    flinks: { nav: 'flinks', t: '友链', e: 'friends', d: '互换友链请走留言板或邮件', body: pageFlinks },
+    board: { nav: 'board', t: '留言板', e: 'guestbook', d: '海内存知己，天涯若比邻', body: pageBoard },
+    about: { nav: 'about', t: '关于', e: 'about', d: '自建博客的一些来路', body: pageAbout },
+    stat: { nav: 'stat', t: t('pageTitle'), e: 'analytics', d: t('pageDesc'), body: pageStat },
+    post: { nav: '', t: 'C++独占资源句柄（FILE*/socket/HANDLE）裸成员陷阱', e: 'post', d: '', body: pagePost }
+  };
+  var m = META[kind] || META.recent;
+  var wide = (kind === 'stat');
+  return '<div class="q-wrap"><div class="q-bg"></div>'
+    + '<div class="q-snow">' + petals(season) + '</div>'
+    + topBarHTML(m.nav)
+    + '<div class="q-shell2' + (wide ? ' wide' : '') + '">'
+    + (wide ? '' : '<aside class="q-rail q-railL">' + meCardHTML() + noticeCardHTML() + commentCardHTML() + '</aside>')
+    + '<main class="q-page">'
+    + '<div class="q-ph"><h1>' + m.t + '<small>' + m.e + '</small></h1>'
+    + (m.d ? '<p>' + m.d + '</p>' : '')
+    + (kind === 'timeline' ? SUM_TOGGLE : '')
+    + '</div>'
+    + m.body()
+    + footHTML()
+    + '</main></div></div>';
+}
+
+/* ===================== umami 访客（无代理，前端直连） =====================
+   /api/share/<slug> 只签发 token 且没有 CORS，所以 token 内联成常量；
+   取数走 /api/websites/<id>/{stats,active}，这两个接口回 ACAO:* 且
+   Access-Control-Allow-Headers 允许 x-umami-share-token，前端可跨域直连。 */
+var UMAMI = {
+  wid: 'e9d6f560-7ff1-43f2-bf7b-7e09b5a4db91',
+  token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ3ZWJzaXRlSWQiOiJlOWQ2ZjU2MC03ZmYxLTQzZjItYmY3Yi03ZTA5YjVhNGRiOTEiLCJpYXQiOjE3OTg0Mjg1NjN9.Nw3zRMubVoagNLCDezyUzW5f3up1RIs9pHXToLi9-ug'
+};
+
+/* HTML 转义：url / title / referrer 都是外部字符串，直接拼进 innerHTML 就是存储型 XSS */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function loadVisits() {
+  var root = document.getElementById('qVisit');
+  if (!root || !window.fetch) return;
+  var h = { 'x-umami-share-token': UMAMI.token };
+  var base = 'https://umami.askrabbit.net/api/websites/' + UMAMI.wid;
+  function set(k, v) {
+    var el = root.querySelector('[data-k="' + k + '"]');
+    if (el) { el.textContent = v; el.classList.remove('wait'); }
+  }
+  /* 在线口径：umami 的 /active 是「最近 5 分钟」窗口，博客流量稀疏时几乎恒为 0。
+     这里改用 /stats 的近 30 分钟 UV，既保留「刚才有没有人」的语义，又不至于常年显示 0。
+     每 60 秒复查一次，和 umami 官方面板的刷新节奏一致。 */
+  function pull() {
+    var now = Date.now();
+    fetch(base + '/stats?startAt=' + (now - 1800000) + '&endAt=' + now, { headers: h })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { set('act', (j.uniques && j.uniques.value) || 0); })
+      .catch(function () {});
+  }
+  /* 30 天 PV/UV 不必高频刷新，只在进入页面时取一次 */
+  var now = Date.now(), start = now - 30 * 86400000;
+  fetch(base + '/stats?startAt=' + start + '&endAt=' + now, { headers: h })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      var pv = (j.pageviews && j.pageviews.value) || 0;
+      var uv = (j.uniques && j.uniques.value) || 0;
+      set('pv', pv); set('uv', uv);
+      var tip = document.getElementById('qVisitTip');
+      if (tip && !pv && !uv) tip.textContent = 'umami share 空间近 30 天无记录（PV/UV 均为 0）· 数据源真实值';
+    })
+    .catch(function () {
+      var tip = document.getElementById('qVisitTip');
+      if (tip) tip.textContent = 'umami 取数失败（网络 / token 失效）· 落地时回退为「—」';
+    });
+  pull();
+  if (window.__qVisitTimer) clearInterval(window.__qVisitTimer);
+  window.__qVisitTimer = setInterval(function () {
+    if (!document.getElementById('qVisit')) { clearInterval(window.__qVisitTimer); return; }
+    pull();
+  }, 60000);
+}
+
+/* ===================== 访客统计页（页内渲染，无 iframe、无反向代理） =====================
+   umami 分享页本身带 X-Frame-Options: SAMEORIGIN + CSP frame-ancestors 'self'，
+   浏览器不允许外站 iframe；这里改为取分享 token 直连数据接口，在自己的 DOM 里画图。
+   右上角的语言按钮照 umami 原生语义：只切本页全部 UI 文案（含卡片名），不过滤数据。 */
+var STAT_LANGS = [['zh', '中文'], ['zh-TW', '中文（繁體）'], ['en', 'English'], ['ja', '日本語']];
+var STAT_LANG_CODES = ['zh', 'zh-TW', 'en', 'ja'];
+var _statLangSaved = localStorage.getItem('qStatUiLang');
+var STAT = {
+  range: '30d',
+  lang: STAT_LANG_CODES.indexOf(_statLangSaved) >= 0 ? _statLangSaved : 'zh',
+  filters: { referrer: '' },
+  drill: { country: '', region: '' },
+  drillData: null,
+  win: { start: 0, end: 0 },
+  cache: null,
+  freeze: null
+};
+var STAT_RANGES = [['today', 'rangeToday'], ['24h', 'range24h'], ['7d', 'range7d'],
+  ['30d', 'range30d'], ['90d', 'range90d'], ['all', 'rangeAll']];
+var STAT_I18N = {
+  zh: {
+    pageTitle: '访客统计',
+    pageDesc: '数据来自 umami 分享接口 · 页内直连渲染，非 iframe',
+    kpiOnline: '30 分钟在线', kpiTodayUv: '今日 UV', kpiVisitors: '访客', kpiPageviews: '浏览量',
+    kpiBounce: '跳出率', kpiAvgTime: '平均访问时间',
+    traffic: '访问趋势', rangeToday: '今日', range24h: '24 小时', range7d: '7 天',
+    range30d: '30 天', range90d: '90 天', rangeAll: '全部',
+    srcAll: '来源：全部', srcChip: '来源', uiLang: '界面语言', peak: '峰值',
+    unitHour: '每小时访问量', unitDay: '每天访问量', unitWeek: '每周访问量', unitMonth: '每月访问量',
+    cardPages: '网页', cardReferrer: '来源域名', cardBrowser: '浏览器', cardOs: '操作系统',
+    cardDevice: '设备', cardCountry: '国家/地区', cardRegion: '州/省', cardCity: '市/县',
+    cardLang: '语言', cardScreen: '屏幕尺寸', cardQuery: '查询参数', cardEvent: '行为类别',
+    more: 'More', less: '收起', noData: '暂无数据', direct: '直接访问', unknown: '未知', back: '返回',
+    tip: 'umami 分享接口直连渲染 · 非 iframe（分享页带 X-Frame-Options，浏览器禁止外站嵌入）',
+    errTip: 'umami 取数失败（网络 / token 失效）· 落地时回退为「—」'
+  },
+  'zh-TW': {
+    pageTitle: '訪客統計',
+    pageDesc: '資料來自 umami 分享介面 · 頁內直連渲染，非 iframe',
+    kpiOnline: '30 分鐘在線', kpiTodayUv: '今日 UV', kpiVisitors: '訪客', kpiPageviews: '瀏覽量',
+    kpiBounce: '跳出率', kpiAvgTime: '平均訪問時間',
+    traffic: '訪問趨勢', rangeToday: '今日', range24h: '24 小時', range7d: '7 天',
+    range30d: '30 天', range90d: '90 天', rangeAll: '全部',
+    srcAll: '來源：全部', srcChip: '來源', uiLang: '介面語言', peak: '峰值',
+    unitHour: '每小時瀏覽量', unitDay: '每天瀏覽量', unitWeek: '每週瀏覽量', unitMonth: '每月瀏覽量',
+    cardPages: '網頁', cardReferrer: '來源網域', cardBrowser: '瀏覽器', cardOs: '作業系統',
+    cardDevice: '裝置', cardCountry: '國家/地區', cardRegion: '州/省', cardCity: '市/縣',
+    cardLang: '語言', cardScreen: '螢幕尺寸', cardQuery: '查詢參數', cardEvent: '行為類別',
+    more: '更多', less: '收起', noData: '暫無資料', direct: '直接訪問', unknown: '未知', back: '返回',
+    tip: 'umami 分享介面直連渲染 · 非 iframe（分享頁帶 X-Frame-Options，瀏覽器禁止外站嵌入）',
+    errTip: 'umami 取數失敗（網路 / token 失效）· 落地時回退為「—」'
+  },
+  en: {
+    pageTitle: 'Analytics',
+    pageDesc: 'Rendered in-page from the umami share API · no iframe',
+    kpiOnline: 'Active (30 min)', kpiTodayUv: 'Today UV', kpiVisitors: 'Visitors', kpiPageviews: 'Pageviews',
+    kpiBounce: 'Bounce rate', kpiAvgTime: 'Avg. visit time',
+    traffic: 'Traffic', rangeToday: 'Today', range24h: '24h', range7d: '7 days',
+    range30d: '30 days', range90d: '90 days', rangeAll: 'All',
+    srcAll: 'All sources', srcChip: 'Source', uiLang: 'Language', peak: 'Peak',
+    unitHour: 'views per hour', unitDay: 'views per day', unitWeek: 'views per week', unitMonth: 'views per month',
+    cardPages: 'Pages', cardReferrer: 'Referrers', cardBrowser: 'Browsers', cardOs: 'Operating systems',
+    cardDevice: 'Devices', cardCountry: 'Countries', cardRegion: 'Regions', cardCity: 'Cities',
+    cardLang: 'Languages', cardScreen: 'Screen sizes', cardQuery: 'Query params', cardEvent: 'Events',
+    more: 'More', less: 'Less', noData: 'No data', direct: 'Direct', unknown: 'Unknown', back: 'Back',
+    tip: 'Rendered from the umami share API · not an iframe',
+    errTip: 'umami request failed (network / token) · falls back to —'
+  },
+  ja: {
+    pageTitle: 'アクセス解析',
+    pageDesc: 'umami 共有 API からページ内で描画 · iframe なし',
+    kpiOnline: '30分間のオンライン', kpiTodayUv: '今日のUV', kpiVisitors: '訪問者', kpiPageviews: 'ページビュー',
+    kpiBounce: '直帰率', kpiAvgTime: '平均滞在時間',
+    traffic: 'アクセス推移', rangeToday: '今日', range24h: '24時間', range7d: '7日間',
+    range30d: '30日間', range90d: '90日間', rangeAll: 'すべて',
+    srcAll: '参照元：すべて', srcChip: '参照元', uiLang: '表示言語', peak: 'ピーク',
+    unitHour: '1時間あたりのPV', unitDay: '1日あたりのPV', unitWeek: '1週間あたりのPV', unitMonth: '1か月あたりのPV',
+    cardPages: 'ページ', cardReferrer: '参照元ドメイン', cardBrowser: 'ブラウザ', cardOs: 'OS',
+    cardDevice: 'デバイス', cardCountry: '国・地域', cardRegion: '都道府県・州', cardCity: '市区町村',
+    cardLang: '言語', cardScreen: '画面サイズ', cardQuery: 'クエリパラメータ', cardEvent: 'イベント',
+    more: 'もっと見る', less: '閉じる', noData: 'データなし', direct: 'ダイレクト', unknown: '不明', back: '戻る',
+    tip: 'umami 共有 API から直接描画 · iframe ではありません',
+    errTip: 'umami の取得に失敗（ネットワーク / トークン）· 「—」にフォールバック'
+  }
+};
+function t(k) {
+  var d = STAT_I18N[STAT.lang] || STAT_I18N.zh;
+  return d[k] || STAT_I18N.zh[k] || k;
+}
+
+function pageStat() {
+  var rs = STAT_RANGES.map(function (r) {
+    return '<button data-range="' + r[0] + '"' + (r[0] === STAT.range ? ' class="on"' : '') + '>' + t(r[1]) + '</button>';
+  }).join('');
+  var chips = '';
+  if (STAT.filters.referrer) chips += '<span class="q-fchip">' + t('srcChip') + ' ' + esc(STAT.filters.referrer) + '</span>';
+  var langs = STAT_LANGS.map(function (l) {
+    return '<button type="button" data-lang="' + l[0] + '"' + (l[0] === STAT.lang ? ' class="on"' : '') + '>' + l[1] + '</button>';
+  }).join('');
+  function card(title, tag, id, extra) {
+    return '<section class="q-panel q-morePanel"><div class="q-h"><h2><em>// ' + tag + '</em>'
+      + '<span id="' + id + 'Title">' + title + '</span>' + (extra || '') + '</h2></div>'
+      + '<div class="q-rank" id="' + id + '"></div>'
+      + '<button class="q-more" type="button" data-more="' + id + '">' + t('more') + '</button></section>';
+  }
+  var geoBack = '<button class="q-back" id="qGeoBack" type="button" data-geoback="1">← ' + t('back') + '</button>';
+  return '<div class="q-stat">'
+    + '<div class="row">'
+    + '<div class="num"><b data-s="act">—</b><span>' + t('kpiOnline') + ' · ' + t('kpiTodayUv') + ' <em data-s="tuv">—</em></span></div>'
+    + '<div class="num"><b data-s="uv">—</b><span>' + t('kpiVisitors') + '</span></div>'
+    + '<div class="num"><b data-s="pv">—</b><span>' + t('kpiPageviews') + '</span></div>'
+    + '<div class="num"><b data-s="bounce">—</b><span>' + t('kpiBounce') + '</span></div>'
+    + '<div class="num"><b data-s="avg">—</b><span>' + t('kpiAvgTime') + '</span></div>'
+    + '</div>'
+    + '<section class="q-panel q-statPanel">'
+    + '<div class="q-h"><h2><em>// traffic</em>' + t('traffic') + '</h2></div>'
+    + '<div class="q-statTools">'
+    + '<div class="q-statRange">' + rs + '</div>'
+    + '<div class="q-statFilters">'
+    + '<select class="q-sel" id="qStatRefSel" aria-label="' + t('srcAll') + '"><option value="">' + t('srcAll') + '</option></select>'
+    + chips
+    + '<div class="q-langWrap">'
+    + '<button class="q-globe" id="qGlobeBtn" type="button" aria-label="' + t('uiLang') + '" title="' + t('uiLang') + '">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">'
+    + '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18"/></svg></button>'
+    + '<div class="q-langPop" id="qLangPop">' + langs + '</div></div>'
+    + '</div></div>'
+    + '<div class="q-trendMeta"><span id="qStatPeak">—</span><span id="qStatUnit">—</span></div>'
+    + '<svg class="q-trend" id="qStatTrend" height="200"></svg>'
+    + '<div class="q-barAxis"><span id="qStatFrom">—</span><span id="qStatTo">—</span></div>'
+    + '</section>'
+    + '<div class="q-statGrid">'
+    + card(t('cardPages'), 'pages', 'qStatPages')
+    + card(t('cardReferrer'), 'source', 'qStatRef')
+    + card(t('cardBrowser'), 'browser', 'qStatBrowser')
+    + card(t('cardOs'), 'os', 'qStatOs')
+    + card(t('cardDevice'), 'device', 'qStatDevice')
+    + card(t('cardCountry'), 'geo', 'qStatGeo', geoBack)
+    + card(t('cardRegion'), 'region', 'qStatRegion')
+    + card(t('cardCity'), 'city', 'qStatCity')
+    + card(t('cardLang'), 'lang', 'qStatLang')
+    + card(t('cardScreen'), 'screen', 'qStatScreen')
+    + card(t('cardQuery'), 'query', 'qStatQuery')
+    + card(t('cardEvent'), 'event', 'qStatEvent')
+    + '</div>'
+    + '<div class="q-tip">' + t('tip') + '</div>'
+    + '</div>';
+}
+
+/* ---- 统计页绘制工具：全部只查 DOM，loadStat 取到数后与切语言复用快照时都走这里 ---- */
+function statNum(k, v) {
+  var el = document.querySelector('.q-stat [data-s="' + k + '"]');
+  if (el) el.textContent = v;
+}
+/* umami v2 直连取数的唯一入口（分享 token 走请求头，毫秒时间戳） */
+function statApi(q) {
+  return fetch('https://umami.askrabbit.net/api/websites/' + UMAMI.wid + q, {
+    headers: { 'x-umami-share-token': UMAMI.token }
+  }).then(function (r) { return r.json(); });
+}
+/* 平均访问时长：umami 用「1m 33s」这种紧凑写法，跨语言都不用翻 */
+function statDur(sec) {
+  if (!sec) return '0s';
+  var m = Math.floor(sec / 60), s = sec % 60;
+  if (m < 1) return s + 's';
+  if (m < 60) return s ? m + 'm ' + s + 's' : m + 'm';
+  var h = Math.floor(m / 60);
+  return h + 'h ' + (m % 60) + 'm';
+}
+function statFq() {
+  return STAT.filters.referrer ? '&referrer=' + encodeURIComponent(STAT.filters.referrer) : '';
+}
+/* v2 的 x 有三副面孔：日桶 "2026-12-24"、时桶 "2026-12-28 08:00:00"、月桶 "2025-11-01" */
+function statFmtX(x, mode) {
+  var s = String(x == null ? '' : x);
+  if (mode === 'month' && s.length >= 7) return s.slice(0, 7);
+  if (s.length >= 16 && (s.charAt(10) === 'T' || s.charAt(10) === ' ')) return s.slice(11, 16);
+  return s.length >= 10 ? s.slice(5, 10) : s;
+}
+function statRank(id, rows, fmt, attrFn) {
+  var box = document.getElementById(id);
+  if (!box) return;
+  if (!rows || !rows.length) {
+    box.innerHTML = '<div><span>' + t('noData') + '</span><em>0</em></div>';
+    return;
+  }
+  /* v2 的 url 维度不吃 limit（固定回 20 条），这里统一按 20 条渲染，超高的靠 More 展开卡内滚动 */
+  /* 空值在 v2 里会拆成 null 与 ''` 两条（地区维度尤其明显），显示名相同就并成一行，避免「未知」重复出现 */
+  var seen = {}, arr = [];
+  rows.slice(0, 40).forEach(function (r) {
+    var name = fmt ? fmt(r.x) : ((r.x == null || r.x === '') ? t('unknown') : r.x);
+    if (seen[name]) { seen[name].y += (r.y | 0); return; }
+    var o = { x: r.x, y: r.y | 0, name: name };
+    seen[name] = o;
+    arr.push(o);
+  });
+  arr.sort(function (x, y) { return y.y - x.y; });
+  arr = arr.slice(0, 20);
+  var max = arr[0].y || 1;
+  box.innerHTML = arr.map(function (r) {
+    var lab = esc(r.name);
+    return '<div' + (attrFn ? attrFn(r) : '') + '><span title="' + lab + '">' + lab + '</span><em>' + r.y + '</em>'
+      + '<i class="bar"><b style="width:' + Math.max(3, Math.round(r.y / max * 100)) + '%"></b></i></div>';
+  }).join('');
+}
+function statFillSel(id, rows, cur) {
+  var s = document.getElementById(id);
+  if (!s) return;
+  var opts = ['<option value="">' + t('srcAll') + '</option>'];
+  var seen = {};
+  (rows || []).forEach(function (r) {
+    if (r.x == null || seen[r.x]) return;
+    seen[r.x] = 1;
+    opts.push('<option value="' + esc(r.x) + '"' + (r.x === cur ? ' selected' : '') + '>'
+      + esc(r.x) + ' · ' + (r.y | 0) + '</option>');
+  });
+  if (cur && !seen[cur]) opts.push('<option value="' + esc(cur) + '" selected>' + esc(cur) + '</option>');
+  s.innerHTML = opts.join('');
+}
+/* 折线 + 面积。柱状在 30/90 天这种点数下会糊成一片，折线更好读 */
+function statTrend(series, unitTxt, axisMode) {
+  var svg = document.getElementById('qStatTrend');
+  if (!svg) return;
+  if (!series || !series.length) { svg.innerHTML = ''; return; }
+  var W = svg.clientWidth || 960, H = 200, PT = 14, PB = 18, PL = 8, PR = 10;
+  var mx = 1, n = series.length, pk = 0;
+  series.forEach(function (d, i) { if (d.y > mx) mx = d.y; if (d.y > series[pk].y) pk = i; });
+  function X(i) { return PL + (n === 1 ? (W - PL - PR) / 2 : i * (W - PL - PR) / (n - 1)); }
+  function Y(v) { return PT + (1 - v / mx) * (H - PT - PB); }
+  var pts = series.map(function (d, i) { return [X(i), Y(d.y)]; });
+  var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+  var area = 'M' + pts[0][0].toFixed(1) + ',' + (H - PB) + ' '
+    + pts.map(function (p) { return 'L' + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + ' L'
+    + pts[pts.length - 1][0].toFixed(1) + ',' + (H - PB) + ' Z';
+  var grid = '';
+  [0, 0.5, 1].forEach(function (f) {
+    var gy = Y(mx * f).toFixed(1);
+    grid += '<line class="grid" x1="0" y1="' + gy + '" x2="' + W + '" y2="' + gy + '"/>';
+  });
+  var hot = '';
+  if (n <= 200) {
+    var bw = (W - PL - PR) / n;
+    series.forEach(function (d, i) {
+      hot += '<rect x="' + (X(i) - bw / 2).toFixed(1) + '" y="0" width="' + bw.toFixed(1)
+        + '" height="' + H + '" fill="transparent"><title>' + esc(d.x) + ' · ' + (d.y | 0) + '</title></rect>';
+    });
+  }
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.innerHTML = '<defs><linearGradient id="qTrendGrad" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="#8ff2ff" stop-opacity=".30"/>'
+    + '<stop offset=".55" stop-color="#8ff2ff" stop-opacity=".08"/>'
+    + '<stop offset="1" stop-color="#8ff2ff" stop-opacity="0"/></linearGradient></defs>'
+    + grid
+    + '<path d="' + area + '" fill="url(#qTrendGrad)"/>'
+    + '<path d="' + line + '" class="line"/>'
+    + '<circle class="pk" cx="' + pts[pk][0].toFixed(1) + '" cy="' + pts[pk][1].toFixed(1) + '" r="2.8"/>'
+    + '<circle class="dot" cx="' + pts[n - 1][0].toFixed(1) + '" cy="' + pts[n - 1][1].toFixed(1) + '" r="3"/>'
+    + hot;
+  var from = document.getElementById('qStatFrom'), to = document.getElementById('qStatTo');
+  if (from) from.textContent = statFmtX(series[0].x, axisMode);
+  if (to) to.textContent = statFmtX(series[n - 1].x, axisMode);
+  var peak = document.getElementById('qStatPeak');
+  if (peak) peak.textContent = t('peak') + ' ' + series[pk].y + ' · ' + statFmtX(series[pk].x, axisMode);
+  var u = document.getElementById('qStatUnit');
+  if (u) u.textContent = unitTxt;
+}
+
+/* 用一份快照把统计页画满：既用于首次取数回来，也用于切界面语言后的重建 */
+function paintStat(snap) {
+  if (!snap) return;
+  statNum('act', snap.act);
+  statNum('tuv', snap.tuv);
+  statFillSel('qStatRefSel', snap.refRows, STAT.filters.referrer);
+  var a = snap.a || [], unit = snap.unit || 'day';
+  var st = a[0] || {};
+  var pv = (st.pageviews && st.pageviews.value) || 0;
+  var uv = (st.uniques && st.uniques.value) || 0;
+  var bo = (st.bounces && st.bounces.value) || 0;
+  var tt = (st.totaltime && st.totaltime.value) || 0;
+  statNum('pv', pv);
+  statNum('uv', uv);
+  /* v2 的 bounces / totaltime 都按浏览量摊：跳出率 = bounces/pageviews，平均时长 = totaltime/pageviews */
+  statNum('bounce', pv ? Math.round(bo / pv * 100) + '%' : '—');
+  statNum('avg', pv ? statDur(Math.round(tt / pv)) : '—');
+
+  /* 接口返回顺序不保证，按时间升序排；点太多时服务端会自动降粒度（日→周→月） */
+  var series = ((a[1] && a[1].pageviews) || []).slice().sort(function (x, y) {
+    return x.x < y.x ? -1 : (x.x > y.x ? 1 : 0);
+  });
+  var unitTxt = unit === 'hour' ? t('unitHour') : t('unitDay');
+  var axisMode = unit === 'hour' ? 'hour' : 'day';
+  if (unit !== 'hour' && series.length > 1) {
+    var gap = Math.round((Date.parse(series[1].x) - Date.parse(series[0].x)) / 86400000);
+    if (gap >= 27) { unitTxt = t('unitMonth'); axisMode = 'month'; }
+    else if (gap >= 6) { unitTxt = t('unitWeek'); axisMode = 'week'; }
+  }
+  statTrend(series, unitTxt, axisMode);
+
+  statRank('qStatPages', a[2], function (x) { return x || '/'; });
+  statRank('qStatRef', a[3], function (x) { return (x == null || x === '') ? t('direct') : x; });
+  statRank('qStatBrowser', a[4]);
+  statRank('qStatOs', a[5]);
+  statRank('qStatDevice', a[6]);
+  statGeoPaint();
+  statRank('qStatRegion', a[8]);
+  statRank('qStatCity', a[9]);
+  statRank('qStatLang', a[10]);
+  statRank('qStatScreen', a[11]);
+  statRank('qStatQuery', a[12]);
+  statRank('qStatEvent', a[13]);
+  syncMore();
+}
+
+/* 国家/地区 → 州/省 → 市/县：就地换层，标题跟着变，右上角出「返回」 */
+function statGeoLevel() {
+  return STAT.drill.region ? 'city' : (STAT.drill.country ? 'region' : 'country');
+}
+function statGeoPaint() {
+  var box = document.getElementById('qStatGeo');
+  var title = document.getElementById('qStatGeoTitle');
+  var back = document.getElementById('qGeoBack');
+  if (!box || !title) return;
+  var lv = statGeoLevel();
+  var rows = null, scope = '';
+  if (lv === 'country') {
+    title.textContent = t('cardCountry');
+    rows = (STAT.cache && STAT.cache.a && STAT.cache.a[7]) || [];
+  } else {
+    if (lv === 'region') { title.textContent = t('cardRegion'); scope = STAT.drill.country; }
+    else { title.textContent = t('cardCity'); scope = STAT.drill.country + ' / ' + STAT.drill.region; }
+    var d = STAT.drillData;
+    rows = (d && d.level === lv && d.country === STAT.drill.country && (d.region || '') === STAT.drill.region)
+      ? d.rows : [];
+  }
+  if (scope) title.textContent += ' · ' + scope;
+  if (back) back.classList.toggle('on', lv !== 'country');
+  statRank('qStatGeo', rows, null, function (r) {
+    return r.x ? ' class="go" data-geo="' + esc(r.x) + '"' : '';
+  });
+}
+/* 取下一层数据（带 country / region 过滤），时间窗与来源筛选沿用当前页 */
+function statGeoGo(country, region) {
+  var lv = region ? 'city' : 'region';
+  var q = '?startAt=' + STAT.win.start + '&endAt=' + STAT.win.end + statFq()
+    + (country ? '&country=' + encodeURIComponent(country) : '')
+    + (region ? '&region=' + encodeURIComponent(region) : '');
+  statApi('/metrics' + q + '&type=' + lv + '&limit=20').then(function (rows) {
+    STAT.drillData = { level: lv, country: country || '', region: region || '', rows: rows };
+    STAT.drill.country = country || '';
+    STAT.drill.region = region || '';
+    statGeoPaint();
+    syncMore();
+  }).catch(function () {});
+}
+
+function loadStat() {
+  var wrap = document.querySelector('.q-stat');
+  if (!wrap || !window.fetch) return;
+  /* 切界面语言只重建 DOM，数据用上一份快照直接回填，不重新取数、也不闪一下「—」 */
+  if (STAT.freeze) { var snap0 = STAT.freeze; STAT.freeze = null; paintStat(snap0); return; }
+  var now = Date.now();
+  var h = { 'x-umami-share-token': UMAMI.token };
+  var base = 'https://umami.askrabbit.net/api/websites/' + UMAMI.wid;
+  function get(u) { return fetch(u, { headers: h }).then(function (r) { return r.json(); }); }
+  /* 时间窗：今日 / 24 小时 / N 天 / 全部（全部先问 /daterange 拿数据起点） */
+  var unit = (STAT.range === 'today' || STAT.range === '24h') ? 'hour' : 'day';
+  var startP;
+  if (STAT.range === 'all') {
+    startP = get(base + '/daterange').then(function (j) {
+      var t0 = Date.parse(j && j.mindate);
+      return t0 || (now - 365 * 86400000);
+    });
+  } else if (STAT.range === 'today') {
+    var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    startP = Promise.resolve(d0.getTime());
+  } else {
+    var days = { '24h': 1, '7d': 7, '30d': 30, '90d': 90 }[STAT.range] || 30;
+    startP = Promise.resolve(now - days * 86400000);
+  }
+
+  /* 先取筛选候选值（固定近 90 天，避免筛选后候选被自己收窄），再按当前条件取全量 */
+  var metaStart = now - 90 * 86400000;
+  var td = new Date(); td.setHours(0, 0, 0, 0);
+  var snap = { act: 0, tuv: 0, refRows: [], unit: unit, a: null };
+  Promise.all([
+    startP,
+    get(base + '/stats?startAt=' + (now - 1800000) + '&endAt=' + now),
+    get(base + '/metrics?startAt=' + metaStart + '&endAt=' + now + '&type=referrer&limit=20'),
+    get(base + '/stats?startAt=' + td.getTime() + '&endAt=' + now)
+  ]).then(function (pre) {
+    var live = pre[1] || {};
+    snap.act = (live.uniques && live.uniques.value) || 0;
+    snap.tuv = (pre[3] && pre[3].uniques && pre[3].uniques.value) || 0;
+    snap.refRows = pre[2] || [];
+    var start = pre[0];
+    var qs = '?startAt=' + start + '&endAt=' + now + statFq();
+    STAT.win = { start: start, end: now };
+    function m(type) { return get(base + '/metrics' + qs + '&type=' + type + '&limit=20'); }
+    return Promise.all([
+      get(base + '/stats' + qs),
+      get(base + '/pageviews' + qs + '&unit=' + unit + '&timezone=Asia%2FShanghai'),
+      m('url'),        /* 2 */
+      m('referrer'),   /* 3 */
+      m('browser'),    /* 4 */
+      m('os'),         /* 5 */
+      m('device'),     /* 6 */
+      m('country'),    /* 7 */
+      m('region'),     /* 8 */
+      m('city'),       /* 9 */
+      m('language'),   /* 10 */
+      m('screen'),     /* 11 */
+      m('query'),      /* 12 */
+      m('event')       /* 13 */
+    ]);
+  }).then(function (a) {
+    snap.a = a;
+    STAT.cache = snap;
+    paintStat(snap);
+  }).catch(function () {
+    var tip = document.querySelector('.q-stat .q-tip');
+    if (tip) tip.textContent = STAT.lang === 'en'
+      ? 'umami request failed (network / token) · falls back to —'
+      : 'umami 取数失败（网络 / token 失效）· 落地时回退为「—」';
+  });
+}
+
+/* 榜卡折叠：内容超过 216px 才亮出 More，点了不增高、只把卡内改成可滚动 */
+function syncMore() {
+  document.querySelectorAll('.q-statGrid .q-morePanel').forEach(function (p) {
+    var box = p.querySelector('.q-rank'), btn = p.querySelector('.q-more');
+    if (!box || !btn) return;
+    p.classList.remove('open');
+    btn.textContent = t('more');
+    p.classList.toggle('can-more', box.scrollHeight - box.clientHeight > 2);
+  });
+}
+
+/* 归档页摘要开关：沿用原主题 toggleSummary 的语义与 localStorage 记忆 */
+function bindSummaryToggle() {
+  var t = document.getElementById('sumToggle');
+  if (!t) return;
+  var saved = localStorage.getItem('summaryToggleState');
+  t.checked = (saved === null) ? true : (saved === 'true');
+  function apply() {
+    document.querySelectorAll('.q-tlg').forEach(function (c) {
+      c.classList.toggle('noSm', !t.checked);
+    });
+    var tx = document.querySelector('.q-tgl .tx');
+    if (tx) tx.textContent = t.checked ? '显示摘要' : '隐藏摘要';
+  }
+  apply();
+  t.addEventListener('change', function () {
+    localStorage.setItem('summaryToggleState', t.checked ? 'true' : 'false');
+    apply();
+  });
+}
+
+/* ===================== Live2D 看板娘（oh-my-live2d，ESM CDN） =====================
+   资源：fastly.jsdelivr.net 上的 oh-my-live2d@0.19.3（bundle pixi + pixi-live2d-display）。
+   模型全部来自 live2d-widget-model-*@1.0.5（cubism2），实测可加载的四个：
+   koharu（小春 · 蓝白水手服）/ izumi（和泉 · 和风长发）/ hibiki（响 · 水手服短发）/ nico（妮可 · 兽耳）。
+   挂独立 #l2dHost，贴视口左下角；随机自绘气泡，不再接对话接口。 */
+var L2D_MODELS = ['koharu', 'izumi', 'hibiki', 'nico'];
+/* 每个 cubism2 包的原始坐标系与画布尺寸差异很大，同一 scale 会出现「小春刚好、和泉爆头」，
+   所以逐个标定 scale 与纵向偏移，保证四个形象落地后身高一致、脚底都在视口底边。 */
+var L2D_TUNE = {
+  koharu: { scale: 0.085, pos: [0, 118] },
+  izumi: { scale: 0.040, pos: [0, 60] },
+  hibiki: { scale: 0.140, pos: [0, 58] },
+  nico: { scale: 0.095, pos: [0, 60] }
+};
+var l2dOn = true, l2dPromise = null, l2dInst = null;
+var L2D_MODEL = 'koharu';
+var bubbleTimer = null;
+
+function loadL2d() {
+  if (l2dPromise) return l2dPromise;
+  l2dPromise = import('https://fastly.jsdelivr.net/npm/oh-my-live2d@0.19.3/dist/index.js').then(function (mod) {
+    var host = document.createElement('div');
+    host.id = 'l2dHost';
+    host.style.cssText = 'position:fixed;left:4px;bottom:0;z-index:9997;';
+    document.body.appendChild(host);
+    if (!document.getElementById('l2dFloor')) {
+      var floor = document.createElement('div');
+      floor.id = 'l2dFloor';
+      floor.className = 'q-l2dFloor';
+      document.body.appendChild(floor);
+    }
+    var tune = L2D_TUNE[L2D_MODEL] || L2D_TUNE.koharu;
+    l2dInst = mod.loadOml2d({
+      parentElement: host,
+      models: [{
+        path: 'https://fastly.jsdelivr.net/npm/live2d-widget-model-' + L2D_MODEL + '@1.0.5/assets/' + L2D_MODEL + '.model.json',
+        scale: tune.scale,
+        position: tune.pos,
+        stageStyle: { width: 210, height: 320 }
+      }],
+      dockedPosition: 'left',
+      mobileDisplay: false,
+      sayHello: false
+    });
+    if (!l2dOn) host.style.display = 'none';
+    killL2dTips();
+    host.classList.add('l2d-on');
+    return l2dInst;
+  }).catch(function (e) {
+    var b = document.getElementById('pbL2d');
+    if (b) { b.textContent = '看板娘 · 加载失败'; b.classList.remove('on'); }
+    console.warn('[l2d]', e);
+  });
+  return l2dPromise;
+}
+
+/* 组件的气泡节点 id 就是 oml2d-tips（内部内容节点 oml2d-tips-content），没有 class，
+   之前按「无类名 + 有背景色」筛会漏，因为外层容器本身背景透明。
+   这里按 id 精确清掉，再用行内 !important 压住组件可能的样式回写。 */
+function killL2dTips() {
+  function sweep() {
+    var nodes = document.querySelectorAll('#oml2d-tips, #oml2d-tips-content');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].style.setProperty('display', 'none', 'important');
+    }
+  }
+  sweep();
+  var n = 0;
+  var timer = setInterval(function () {
+    sweep();
+    if (++n >= 45) clearInterval(timer);
+  }, 800);
+}
+
+function setL2d(on) {
+  l2dOn = !!on;
+  var b = document.getElementById('pbL2d');
+  if (b) { b.classList.toggle('on', l2dOn); b.textContent = '看板娘'; }
+  if (l2dOn) {
+    loadL2d().then(function () {
+      var host = document.getElementById('l2dHost');
+      var floor = document.getElementById('l2dFloor');
+      if (host) { host.style.display = ''; host.classList.add('l2d-on'); }
+      if (floor) floor.style.display = '';
+      startBubbles();
+    });
+  } else {
+    var host = document.getElementById('l2dHost');
+    var floor = document.getElementById('l2dFloor');
+    if (host) host.style.display = 'none';
+    if (floor) floor.style.display = 'none';
+    stopBubbles();
+  }
+}
+
+/* 换形象：组件没有公开的换模型方法，销毁 host 重建实例最稳 */
+function switchModel(name) {
+  if (L2D_MODELS.indexOf(name) < 0 || name === L2D_MODEL) return;
+  L2D_MODEL = name;
+  var host = document.getElementById('l2dHost');
+  if (host && host.parentNode) host.parentNode.removeChild(host);
+  l2dPromise = null; l2dInst = null;
+  hideBubble();
+  document.querySelectorAll('.pb-models button').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-model') === name);
+  });
+  if (l2dOn) loadL2d().then(startBubbles);
+}
+
+/* ===================== 看板娘随机气泡 =====================
+   不接对话接口，只做彩蛋：过一会儿随机冒一句，命中节日优先说祝福。
+   农历节日（春节 / 端午 / 中秋）要准必须靠农历库，主题里已有 Lunar，
+   落地时从 Lunar 取值，不把日期写死；原型只内置公历固定节日。 */
+var FEST_LINES = {
+  '1-1': '元旦了。<em>新的一年，数据舱先满格。</em>',
+  '5-1': '劳动节。今天不做任何 merge，<em>包括人生</em>。',
+  '10-1': '国庆快乐。热搜可以停更，人不能。',
+  '12-25': '圣诞快乐。服务器没有袜子，但我知道你挂了监控。',
+  '12-31': '最后一天了。<em>把没写完的那篇留到明年吧。</em>'
+};
+/* 农历节日：名称取自 Lunar.getFestivals()，覆盖其全部返回项 */
+var FEST_LUNAR = {
+  '除夕': '除夕了。<em>服务器和年夜饭都得守住。</em>',
+  '春节': '新年好，<em>愿今年没有凌晨三点的告警</em>。',
+  '元宵节': '元宵节，记得吃汤圆，<em>别把糖当成盐</em>。',
+  '龙头节': '二月二，龙抬头。<em>该理的发和该清的技术债，都该动了。</em>',
+  '端午节': '端午安康，<em>今天的粽子热量不计入 KPI</em>。',
+  '七夕节': '七夕。<em>代码不会背叛你，除非你改了它。</em>',
+  '中秋节': '中秋了，<em>月亮和 CDN 都该圆一点</em>。',
+  '重阳节': '重阳，<em>给家里打个电话</em>。',
+  '腊八节': '腊八，<em>粥要热，日志要清</em>。'
+};
+var IDLE_LINES = [
+  '热力图最近有点淡，<em>该写点什么了</em>。',
+  '这篇文章我自己读了 3 遍，还是觉得你写得好。',
+  '凌晨两点的提交记录，<em>我都看见了</em>。',
+  '说得多了，记得给自己倒杯水。',
+  '热搜第 3 条我盯了半天，还是没看懂。',
+  '说说里那句「又拍云联盟结束了」，<em>看得我有点心酸</em>。'
+];
+/* 开场招呼：随机一条，{t} 按当前时段替换 */
+var GREET_LINES = [
+  '{t}，<em>今天先看哪篇？</em>',
+  '{t}。<em>热力图今天又亮了一格。</em>',
+  '又见面了，<em>日志我翻过了，没什么异常</em>。',
+  '{t}。<em>右栏热搜第 3 条挺有意思。</em>',
+  '来啦？<em>说说和文章都在中间那块。</em>',
+  '{t}。<em>这版深色皮肤，比上一版稳。</em>',
+  '刚合上笔记本，<em>你又来了</em>。',
+  '{t}。<em>标签里七个技术域，慢慢翻。</em>'
+];
+function timeSlot() {
+  var h = new Date().getHours();
+  if (h < 6) return '夜深了';
+  if (h < 11) return '早上好';
+  if (h < 14) return '中午好';
+  if (h < 18) return '下午好';
+  return '晚上好';
+}
+function pickGreet() {
+  var s = GREET_LINES[Math.floor(Math.random() * GREET_LINES.length)];
+  return s.replace('{t}', timeSlot());
+}
+var bubbleEl = null, bubbleHideTimer = null;
+
+function showBubble(html, ms) {
+  if (!l2dOn) return;
+  if (!bubbleEl) {
+    bubbleEl = document.createElement('div');
+    bubbleEl.className = 'q-l2dBub';
+    document.body.appendChild(bubbleEl);
+  }
+  bubbleEl.innerHTML = html;
+  bubbleEl.classList.add('show');
+  if (bubbleHideTimer) clearTimeout(bubbleHideTimer);
+  bubbleHideTimer = setTimeout(hideBubble, ms || 6000);
+}
+
+function hideBubble() {
+  if (bubbleEl) bubbleEl.classList.remove('show');
+  if (bubbleHideTimer) { clearTimeout(bubbleHideTimer); bubbleHideTimer = null; }
+}
+
+function pickLine() {
+  var d = new Date();
+  /* 农历节日优先（主题本身已引入 lunar-javascript，落地同源；原型走 cdnjs 同版本） */
+  if (typeof Lunar !== 'undefined') {
+    try {
+      var fs = Lunar.fromDate(d).getFestivals() || [];
+      for (var i = 0; i < fs.length; i++) {
+        if (FEST_LUNAR[fs[i]]) return FEST_LUNAR[fs[i]];
+      }
+    } catch (e) { /* Lunar 不可用则退回公历表 */ }
+  }
+  var key = (d.getMonth() + 1) + '-' + d.getDate();
+  if (FEST_LINES[key]) return FEST_LINES[key];
+  return IDLE_LINES[Math.floor(Math.random() * IDLE_LINES.length)];
+}
+
+/* 开：1.2 秒后随机招呼一句，之后每 30~60 秒随机冒一句 */
+function startBubbles() {
+  stopBubbles();
+  setTimeout(function () { showBubble(pickGreet(), 5200); }, 1200);
+  var loop = function () {
+    bubbleTimer = setTimeout(function () {
+      showBubble(pickLine(), 6500);
+      loop();
+    }, 30000 + Math.random() * 30000);
+  };
+  loop();
+}
+
+function stopBubbles() {
+  if (bubbleTimer) { clearTimeout(bubbleTimer); bubbleTimer = null; }
+  hideBubble();
+}
+
+/* ===================== 切换 ===================== */
+var VIEWS = { d: viewD, e: viewE, f: viewF };
+var clockTimer = null;
+var PAGE = 'home';
+
+function mount(v, page) {
+  if (!VIEWS[v]) v = 'd';
+  if (typeof page !== 'undefined') PAGE = page || 'home';
+  if (v !== 'd') PAGE = 'home';
+  document.body.dataset.view = v;
+  document.getElementById('app').innerHTML = (PAGE === 'home') ? VIEWS[v]() : viewP(PAGE);
+  document.querySelectorAll('.pb-tabs button[data-v]').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-v') === v);
+  });
+  document.querySelectorAll('.pb-pages button').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-page') === PAGE);
+  });
+  if (document.getElementById('protoBar')) document.getElementById('protoBar').style.top = '0px';
+
+  if (clockTimer) clearInterval(clockTimer);
+  function tick() {
+    var d = new Date();
+    var p = function (n) { return ('0' + n).slice(-2); };
+    var full = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    var hm = p(d.getHours()) + ':' + p(d.getMinutes());
+    var c1 = document.getElementById('dClock');
+    var c2 = document.getElementById('fClock');
+    if (c1) c1.textContent = full;
+    if (c2) c2.textContent = hm;
+
+    /* 页脚运行时长（原主题每秒刷新的那一段，起点为示例：2024-09-01） */
+    var up = document.getElementById('qUp');
+    if (up) {
+      var start = new Date(2024, 8, 1, 0, 0, 0).getTime();
+      var s = Math.max(0, Math.floor((Date.now() - start) / 1000));
+      var dd = Math.floor(s / 86400);
+      up.textContent = dd + ' 天 ' + p(Math.floor(s % 86400 / 3600)) + ' 小时 '
+        + p(Math.floor(s % 3600 / 60)) + ' 分 ' + p(s % 60) + ' 秒';
+    }
+  }
+  tick();
+  clockTimer = setInterval(tick, 1000);
+  bindSummaryToggle();
+  loadVisits();
+  if (PAGE === 'stat') loadStat();
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll('.pb-tabs button[data-v]').forEach(function (b) {
+  b.addEventListener('click', function () { mount(b.getAttribute('data-v'), 'home'); });
+});
+
+/* 页面切换：顶栏导航与原型条上的页面按钮统一走委托 */
+document.addEventListener('click', function (e) {
+  var nav = e.target.closest('[data-nav]');
+  if (nav) {
+    e.preventDefault();
+    var k = nav.getAttribute('data-nav');
+    if (k) mount('d', k === 'home' ? 'home' : k);
+    return;
+  }
+  var rg = e.target.closest('[data-range]');
+  if (rg) {
+    e.preventDefault();
+    var v = rg.getAttribute('data-range');
+    if (v && v !== STAT.range) {
+      STAT.range = v;
+      STAT.drill = { country: '', region: '' };
+      STAT.drillData = null;
+      mount('d', 'stat');
+    }
+    return;
+  }
+  /* 右上角地球：语言浮层开合 */
+  var globe = e.target.closest('#qGlobeBtn');
+  if (globe) {
+    e.preventDefault();
+    var pop = document.getElementById('qLangPop');
+    if (pop) pop.classList.toggle('open');
+    return;
+  }
+  /* 选语言：只切本页文案，复用上一份数据快照，不重新取数 */
+  var langBtn = e.target.closest('[data-lang]');
+  if (langBtn) {
+    e.preventDefault();
+    var code = langBtn.getAttribute('data-lang');
+    if (STAT_LANG_CODES.indexOf(code) >= 0 && code !== STAT.lang) {
+      STAT.lang = code;
+      localStorage.setItem('qStatUiLang', code);
+      STAT.freeze = STAT.cache;
+      mount('d', 'stat');
+    }
+    return;
+  }
+  /* 语言浮层：点到别处就收起 */
+  var pop0 = document.getElementById('qLangPop');
+  if (pop0 && pop0.classList.contains('open') && !e.target.closest('.q-langWrap')) pop0.classList.remove('open');
+  /* 国家/地区卡的返回 */
+  var gb = e.target.closest('[data-geoback]');
+  if (gb) {
+    e.preventDefault();
+    if (STAT.drill.region) statGeoGo(STAT.drill.country, '');
+    else { STAT.drill = { country: '', region: '' }; STAT.drillData = null; statGeoPaint(); syncMore(); }
+    return;
+  }
+  /* 国家/地区 → 州/省 → 市/县 逐层下钻 */
+  var gg = e.target.closest('[data-geo]');
+  if (gg) {
+    e.preventDefault();
+    var gv = gg.getAttribute('data-geo');
+    if (STAT.drill.country) statGeoGo(STAT.drill.country, gv);
+    else statGeoGo(gv, '');
+    return;
+  }
+  var mb = e.target.closest('[data-more]');
+  if (mb) {
+    e.preventDefault();
+    var pnl = mb.closest('.q-morePanel');
+    if (!pnl) return;
+    var opened = pnl.classList.toggle('open');
+    mb.textContent = opened ? t('less') : t('more');
+    if (!opened) pnl.querySelector('.q-rank').scrollTop = 0;
+    return;
+  }
+  var pg = e.target.closest('[data-page]');
+  if (pg) {
+    e.preventDefault();
+    mount('d', pg.getAttribute('data-page'));
+  }
+});
+
+/* 统计页两个下拉：来源是真筛选（重新取数）；界面语言照 umami 原生语义只切本页文案，用快照回填不重取 */
+document.addEventListener('change', function (e) {
+  var el = e.target;
+  if (!el || !el.id) return;
+  if (el.id === 'qStatRefSel') {
+    STAT.filters.referrer = el.value || '';
+    STAT.cache = null;
+    STAT.drill = { country: '', region: '' };
+    STAT.drillData = null;
+    mount('d', 'stat');
+  }
+});
+
+var START = (location.hash || '#d').replace('#', '');
+if (VIEWS[START]) mount(START, 'home');
+else if (START === 'home' || START === '') mount('d', 'home');
+else mount('d', START);
+
+/* 看板娘：默认开启，顶栏可关；形象按钮切换模型 */
+var pbL2d = document.getElementById('pbL2d');
+if (pbL2d) pbL2d.addEventListener('click', function () { setL2d(!l2dOn); });
+document.querySelectorAll('.pb-models button').forEach(function (b) {
+  b.addEventListener('click', function () { switchModel(b.getAttribute('data-model')); });
+});
+setL2d(true);
+</script>
+</body>
+</html>
+
+
+
