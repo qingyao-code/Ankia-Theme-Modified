@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>清遥 · 移动端布局原型</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.7.2/lunar.min.js"></script>
+<style>
+  :root{
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --cy:#22d3ee; --vi:#8b5cf6;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{
+    background:#03060b;color:#e6edf6;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{text-decoration:none;color:inherit;}
+  /* 手机宽度容器：桌面浏览器打开时居中显示成一条手机视图 */
+  /* 用 clip 而非 hidden：hidden 会让祖先变成滚动容器，从而让 sticky 顶栏失效 */
+  .m-shell{position:relative;max-width:430px;margin:0 auto;min-height:100vh;isolation:isolate;overflow-x:clip;
+    background:
+      radial-gradient(430px 280px at 12% -4%, rgba(34,211,238,.18), transparent 62%),
+      radial-gradient(380px 260px at 96% 2%, rgba(139,92,246,.16), transparent 60%),
+      linear-gradient(180deg,#050810 0%,#070d18 55%,#05070e 100%);
+    box-shadow:0 0 0 1px rgba(255,255,255,.04),0 0 90px rgba(0,0,0,.6);}
+  .m-shell::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(148,163,184,.05) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(148,163,184,.05) 1px,transparent 1px);
+    background-size:44px 44px;
+    -webkit-mask-image:radial-gradient(ellipse 92% 58% at 50% 0%, #000 40%, transparent 100%);
+    mask-image:radial-gradient(ellipse 92% 58% at 50% 0%, #000 40%, transparent 100%);}
+
+  /* 季节飘花（与桌面端同一套形状，冬天为雪） */
+  .m-snow{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,430px);
+    z-index:1;pointer-events:none;overflow:hidden;}
+  .m-snow i{position:absolute;top:-20px;animation:mDrift linear infinite;}
+  @keyframes mDrift{
+    0%{transform:translate3d(0,-20px,0) rotate(0deg);opacity:0;}
+    10%{opacity:.9;}
+    100%{transform:translate3d(46px,102vh,0) rotate(320deg);opacity:0;}
+  }
+  .p-sakura{width:10px;height:10px;
+    background:radial-gradient(circle at 50% 50%, #ffe6f0 0%, #ff9dc0 52%, #f2518c 100%);
+    clip-path:polygon(50% 0%,65% 22%,92% 14%,82% 40%,100% 52%,76% 62%,88% 88%,60% 76%,50% 100%,40% 76%,12% 88%,24% 62%,0% 52%,18% 40%,8% 14%,35% 22%);
+    filter:drop-shadow(0 0 4px rgba(242,81,140,.6));}
+  .p-lotus{width:15px;height:8px;
+    background:radial-gradient(ellipse at 50% 60%, #fff 0%, #ffe9f2 18%, rgba(255,255,255,0) 34%),
+      linear-gradient(160deg,#ffe6f0 0%,#ffc2d8 42%,#e07ba4 100%);
+    border-radius:50% / 62% 62% 38% 38%;}
+  .p-maple{width:11px;height:11px;background:linear-gradient(140deg,#ffc08a,#e2522a);
+    clip-path:polygon(50% 0,61% 33%,95% 27%,72% 53%,100% 71%,63% 73%,50% 100%,37% 73%,0 71%,28% 53%,5% 27%,39% 33%);}
+  .p-snow{width:4px;height:4px;border-radius:50%;background:#eaf7ff;box-shadow:0 0 6px rgba(159,228,255,.85);}
+
+  /* ================= 顶栏：logo + 右上按钮 + 横向导航 ================= */
+  .m-top{position:sticky;top:0;z-index:30;padding:9px 14px 7px;
+    background:rgba(6,10,18,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(255,255,255,.07);}
+  .m-bar{display:flex;align-items:center;gap:9px;}
+  .m-logo{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;letter-spacing:.01em;}
+  .m-logo i{width:8px;height:8px;border-radius:2px;background:linear-gradient(135deg,#22d3ee,#8b5cf6);
+    box-shadow:0 0 9px rgba(34,211,238,.7);}
+  .m-logo span{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:.17em;
+    color:#5d768d;text-transform:uppercase;}
+  .m-live{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:#3ddc97;}
+  .m-live i{width:5px;height:5px;border-radius:50%;background:#3ddc97;box-shadow:0 0 7px #3ddc97;animation:mPulse 2s infinite;}
+  @keyframes mPulse{50%{opacity:.3;}}
+  .m-clock{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:#6f8399;}
+  /* 右上角那个按钮：默认三条杠，展开后变 × */
+  .m-burger{margin-left:9px;width:33px;height:29px;flex:0 0 auto;display:inline-flex;flex-direction:column;
+    justify-content:center;gap:4px;padding:0 8px;border-radius:8px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);transition:.18s;}
+  .m-burger s{display:block;height:1.5px;border-radius:2px;background:#9fb6c9;transition:.22s;}
+  .m-burger:hover{border-color:rgba(34,211,238,.5);}
+  .m-burger.on{border-color:rgba(34,211,238,.6);background:rgba(34,211,238,.15);
+    box-shadow:0 0 14px -4px rgba(34,211,238,.8);}
+  .m-burger.on s{background:#8ff2ff;}
+  .m-burger.on s:nth-child(1){transform:translateY(5.5px) rotate(45deg);}
+  .m-burger.on s:nth-child(2){opacity:0;}
+  .m-burger.on s:nth-child(3){transform:translateY(-5.5px) rotate(-45deg);}
+
+  .m-nav{display:flex;gap:2px;margin-top:8px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;}
+  .m-nav::-webkit-scrollbar{display:none;}
+  .m-nav a{flex:0 0 auto;padding:4px 9px;border-radius:6px;font-size:12.5px;color:#8ea2b6;white-space:nowrap;transition:.16s;}
+  .m-nav a:hover{color:#e6f7ff;background:rgba(255,255,255,.05);}
+  .m-nav a.on{color:#04121a;background:linear-gradient(135deg,#22d3ee,#4f7cff);font-weight:600;}
+
+  /* ================= 主体：垂直四卡 ================= */
+  .m-main{position:relative;z-index:2;padding:12px 14px 0;display:flex;flex-direction:column;gap:12px;}
+
+  .m-card{position:relative;border-radius:14px;padding:14px;
+    background:linear-gradient(180deg,rgba(20,28,42,.92),rgba(11,17,27,.92));
+    border:1px solid rgba(255,255,255,.085);
+    box-shadow:0 18px 40px -26px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05),inset 0 -1px 0 rgba(255,255,255,.03);}
+  .m-card::before{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
+    background:radial-gradient(300px 110px at 16% -10%, rgba(34,211,238,.13), transparent 70%);}
+  .m-h{display:flex;align-items:center;gap:7px;margin-bottom:11px;}
+  .m-h em{font-family:var(--mono);font-style:normal;font-size:9.5px;color:#38bdf8;letter-spacing:.06em;}
+  .m-h h2{margin:0;font-size:13.5px;font-weight:600;}
+  .m-h .more{margin-left:auto;font-family:var(--mono);font-size:10px;color:#6d8299;transition:.16s;}
+  .m-h .more:hover{color:#8ff2ff;}
+  .m-h .arrow{margin-left:auto;font-family:var(--mono);font-size:12px;color:#5f7489;}
+  .m-mono{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:#5f7489;}
+
+  /* 概览 2×2 */
+  .m-kpis{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+  .m-kpi{position:relative;padding:9px 2px 11px;}
+  .m-kpi:nth-child(odd){padding-right:12px;}
+  .m-kpi:nth-child(even){padding-left:12px;border-left:1px solid rgba(255,255,255,.07);}
+  .m-kpi:nth-child(3),.m-kpi:nth-child(4){border-top:1px solid rgba(255,255,255,.07);}
+  .m-kpi .lb{font-family:var(--mono);font-size:9px;letter-spacing:.13em;color:#66798f;text-transform:uppercase;}
+  .m-kpi .val{margin:6px 0 4px;font-size:25px;font-weight:700;line-height:1;letter-spacing:-.02em;}
+  .m-kpi .val small{margin-left:3px;font-size:10.5px;font-weight:500;color:#7a8ea3;}
+  .m-kpi .sub{font-size:10.5px;color:#71869c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .m-kpi .spark{position:absolute;right:10px;bottom:8px;opacity:.75;}
+
+  /* 固定高度的文章 / 动态卡 */
+  .m-fixed{display:flex;flex-direction:column;overflow:hidden;}
+  .m-postCard{height:406px;}
+  .m-noteCard{height:374px;}
+  .m-body{position:relative;flex:1;min-height:0;overflow:hidden;}
+  .m-body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:62px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(9,14,22,0),rgba(9,14,22,.97));}
+  /* 底部固定条：超出部分去归档 / 说说看 */
+  .m-cta{position:relative;z-index:2;margin-top:9px;display:flex;align-items:center;gap:8px;
+    padding:9px 11px;border-radius:9px;font-family:var(--mono);font-size:11px;
+    color:#8ff2ff;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.24);transition:.16s;}
+  .m-cta:hover{background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.42);}
+  .m-cta i{font-style:normal;flex:0 0 auto;}
+  .m-cta span{margin-left:auto;flex:0 0 auto;font-size:10px;color:#6d8299;}
+
+  /* 文章 / 动态 列表项（沿用桌面端信息结构） */
+  .m-post{display:block;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.07);}
+  .m-post:last-child{border-bottom:0;}
+  .m-post .row{display:flex;align-items:center;gap:7px;}
+  .m-post .t{font-size:13px;font-weight:600;color:#dbe7f2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .m-post .tg{flex:0 0 auto;font-family:var(--mono);font-size:9px;padding:2px 5px;border-radius:5px;
+    color:#7ee6ff;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.22);}
+  .m-post .ago{flex:0 0 auto;margin-left:auto;font-family:var(--mono);font-size:9.5px;color:#5f7489;}
+  .m-post .d{margin-top:4px;font-size:11px;line-height:1.6;color:#74879c;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+  .m-note{display:block;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.07);}
+  .m-note:last-child{border-bottom:0;}
+  .m-note .meta{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;color:#5f7489;}
+  .m-note .meta b{color:#a78bfa;font-weight:600;}
+  .m-note .meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .m-note .meta span:last-child{margin-left:auto;flex:0 0 auto;}
+  .m-note .tx{margin-top:4px;font-size:11.5px;line-height:1.62;color:#c2d0de;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+  /* 热力图：52 周铺满手机宽度 */
+  .m-heat{display:grid;grid-template-columns:repeat(52,minmax(0,1fr));gap:1.5px;}
+  .m-heatCol{display:grid;grid-template-rows:repeat(7,7px);gap:1.5px;}
+  .m-cell{display:block;border-radius:1px;background:rgba(255,255,255,.05);}
+  .m-cell.l1{background:rgba(34,211,238,.26);}
+  .m-cell.l2{background:rgba(34,211,238,.52);box-shadow:0 0 5px rgba(34,211,238,.25);}
+  .m-cell.l3{background:rgba(34,211,238,.88);box-shadow:0 0 7px rgba(34,211,238,.5);}
+  .m-heatRow{display:flex;align-items:center;justify-content:space-between;margin-top:9px;
+    font-family:var(--mono);font-size:9px;color:#5c7188;}
+  .m-heatRow b{margin-left:3px;color:#8ff2ff;font-weight:600;}
+  .m-heatLegend{display:flex;align-items:center;gap:3px;margin-top:7px;font-family:var(--mono);font-size:8.5px;color:#4f6478;}
+  .m-heatLegend i{display:block;width:7px;height:7px;border-radius:1px;}
+
+  /* ================= 右上按钮展开：桌面端左右栏，左右两列 ================= */
+  .m-side{scroll-margin-top:86px;}
+  .m-side[hidden]{display:none;}
+  .m-sideTitle{display:flex;align-items:baseline;gap:7px;padding:2px 2px 9px;
+    font-family:var(--mono);font-size:10px;color:#5f7489;}
+  .m-sideTitle em{font-style:normal;color:#38bdf8;}
+  .m-sideTitle span{margin-left:auto;color:#4b6076;}
+  .m-sideCols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;}
+  .m-col{display:flex;flex-direction:column;gap:10px;min-width:0;}
+
+  .m-sm{padding:11px 11px;border-radius:12px;}
+  .m-sm::before{border-radius:12px;}
+  .m-sm .m-h{margin-bottom:8px;}
+  .m-sm .m-h h2{font-size:12px;}
+  .m-sm .m-h em{font-size:8.5px;}
+
+  /* 博主卡 */
+  .m-me{text-align:center;padding:13px 10px 11px;}
+  .m-me .ava{width:46px;height:46px;margin:0 auto 8px;border-radius:13px;display:flex;align-items:center;
+    justify-content:center;font-size:18px;font-weight:800;color:#04121a;
+    background:linear-gradient(135deg,#7fe9ff,#8b5cf6);
+    box-shadow:0 10px 22px -12px rgba(34,211,238,.85),inset 0 1px 0 rgba(255,255,255,.5);}
+  .m-me b{display:block;font-size:13px;font-weight:700;}
+  .m-me em{display:block;margin-top:1px;font-family:var(--mono);font-style:normal;font-size:9px;color:#6b8098;}
+  .m-me p{margin:6px 0 0;font-size:10px;line-height:1.65;color:#8497aa;}
+  .m-soc{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:9px;}
+  .m-soc a{display:flex;align-items:center;justify-content:center;height:23px;border-radius:6px;color:#7f93a8;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);}
+  .m-soc a svg{width:12px;height:12px;display:block;fill:currentColor;}
+
+  .m-txt{font-size:10.5px;line-height:1.7;color:#b9c8d8;}
+  .m-cm{padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.06);}
+  .m-cm:last-child{border-bottom:0;padding-bottom:0;}
+  .m-cm .top{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;color:#5f7489;}
+  .m-cm .top b{color:#7dd3fc;font-weight:600;}
+  .m-cm .top em{margin-left:auto;font-style:normal;color:#4f6478;}
+  .m-cm p{margin:3px 0 0;font-size:10px;line-height:1.55;color:#a9bacb;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+  /* 日历 */
+  .m-cal{display:flex;align-items:flex-start;gap:8px;}
+  .m-cal .day{font-size:25px;font-weight:700;line-height:.95;letter-spacing:-.03em;}
+  .m-cal .mt{font-family:var(--mono);font-size:9px;line-height:1.7;color:#7a8ea3;}
+  .m-cal .mt b{display:block;margin-bottom:1px;color:#c6d5e4;font-size:10px;font-weight:600;}
+
+  /* 访客 */
+  .m-visit .grid{display:grid;grid-template-columns:1fr;gap:0;}
+  .m-visit .c{display:flex;align-items:baseline;gap:6px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.055);}
+  .m-visit .c:last-child{border-bottom:0;}
+  .m-visit .v{font-family:var(--mono);font-size:14px;font-weight:600;color:#8ff2ff;}
+  .m-visit .k{margin-left:auto;font-family:var(--mono);font-size:9px;color:#5f7489;}
+  .m-tip{margin-top:7px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.06);
+    font-family:var(--mono);font-size:8.5px;color:#546a80;}
+
+  /* 微博热搜 */
+  .m-hot a{display:flex;align-items:baseline;gap:6px;padding:4px 0;font-size:10.5px;color:#b9c8d8;
+    border-bottom:1px dashed rgba(255,255,255,.05);}
+  .m-hot a:last-child{border-bottom:0;padding-bottom:0;}
+  .m-hot s{flex:0 0 auto;width:12px;font-family:var(--mono);font-size:9px;color:#5f7489;text-decoration:none;}
+  .m-hot a:nth-child(1) s,.m-hot a:nth-child(2) s,.m-hot a:nth-child(3) s{color:#ff8fa3;font-weight:700;}
+  .m-hot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  /* ================= 页脚：与桌面端同一份结构与文案 ================= */
+  .m-foot{margin-top:6px;padding:13px 2px 22px;border-top:1px solid rgba(255,255,255,.07);
+    display:flex;flex-direction:column;gap:5px;
+    font-family:var(--mono);font-size:10px;color:#54677d;}
+  .m-foot b{color:#8fa5bb;font-weight:500;}
+  .m-foot a{color:#7d93a9;}
+  .m-foot a:hover{color:#8ff2ff;}
+
+  /* 回顶 */
+  .m-top2{position:fixed;right:calc(50% - 215px + 14px);bottom:22px;z-index:25;width:36px;height:36px;
+    display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;
+    border:1px solid rgba(255,255,255,.12);background:rgba(10,16,26,.9);color:#9fb6c9;
+    backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:.2s;}
+  .m-top2.on{opacity:1;pointer-events:auto;}
+  .m-top2:hover{border-color:rgba(34,211,238,.5);color:#8ff2ff;}
+  @media (max-width:460px){.m-top2{right:14px;}}
+</style>
+</head>
+<body>
+<div class="m-shell">
+  <div class="m-snow" id="mSnow"></div>
+  <header class="m-top">
+    <div class="m-bar">
+      <div class="m-logo"><i></i>清遥<span>blog</span></div>
+      <span class="m-live"><i></i>online</span>
+      <span class="m-clock">CST <b id="mClock">--:--</b></span>
+      <button class="m-burger" id="mBurger" type="button" aria-label="展开侧栏卡片" aria-expanded="false">
+        <s></s><s></s><s></s>
+      </button>
+    </div>
+    <nav class="m-nav" id="mNav">
+      <a href="#" class="on">首页</a><a href="#timeline">说说</a><a href="#timeline">归档</a>
+      <a href="#board">留言板</a><a href="#flinks">友链</a><a href="#about">关于</a><a href="#stat">访客统计</a>
+    </nav>
+  </header>
+
+  <main class="m-main">
+    <!-- 1 概览 -->
+    <section class="m-card">
+      <div class="m-h"><em>// overview</em><h2>概览</h2><span class="m-mono">update 3mo</span></div>
+      <div class="m-kpis" id="mKpis"></div>
+    </section>
+
+    <!-- 2 文章（固定高度，超出部分去归档） -->
+    <section class="m-card m-fixed m-postCard">
+      <div class="m-h"><em>// posts</em><h2>文章</h2><a class="more" href="#timeline">归档 5 篇 →</a></div>
+      <div class="m-body" id="mPosts"></div>
+      <a class="m-cta" href="#timeline"><i>去归档看全部文章</i><span>↑ 超出部分不在首页</span></a>
+    </section>
+
+    <!-- 3 动态（固定高度，超出部分去说说） -->
+    <section class="m-card m-fixed m-noteCard">
+      <div class="m-h"><em>// notes</em><h2>动态</h2><a class="more" href="#recent">全部 →</a></div>
+      <div class="m-body" id="mNotes"></div>
+      <a class="m-cta" href="#recent"><i>去说说看全部动态</i><span>↑ 超出部分不在首页</span></a>
+    </section>
+
+    <!-- 4 热力图 -->
+    <section class="m-card">
+      <div class="m-h"><em>// heatmap</em><h2>近一年更新</h2><span class="arrow">↗</span></div>
+      <div class="m-heat" id="mHeat"></div>
+      <div class="m-heatRow"><span>近30天<b>0</b></span><span>近90天<b>0</b></span><span>一年<b>11</b></span></div>
+      <div class="m-heatLegend"><span>少</span>
+        <i style="background:rgba(255,255,255,.05)"></i>
+        <i style="background:rgba(34,211,238,.26)"></i>
+        <i style="background:rgba(34,211,238,.52)"></i>
+        <i style="background:rgba(34,211,238,.88)"></i>
+        <span>多</span><span style="margin-left:3px">· 每格一天</span></div>
+    </section>
+
+    <!-- 右上按钮展开：桌面端左右栏，左列在前、右列在后 -->
+    <section class="m-side" id="mSide" hidden>
+      <div class="m-sideTitle"><em>// sidebar</em>桌面端左右栏<span>左列 / 右列 · 按桌面端顺序</span></div>
+      <div class="m-sideCols">
+        <div class="m-col">
+          <div class="m-card m-sm m-me">
+            <div class="ava">遥</div><b>清遥</b><em>@askrabbit</em>
+            <p>通信工程 / C++ 与车载 · 记技术笔记与日常</p>
+            <div class="m-soc" id="mSoc"></div>
+          </div>
+          <a class="m-card m-sm" href="#">
+            <div class="m-h"><em>// notice</em><h2>公告</h2><span class="arrow">↗</span></div>
+            <div class="m-txt">首页改版中：移动端主体放概览 / 文章 / 动态 / 热力四卡，其余模块收进右上按钮；友链长期开放，换链请走留言板。</div>
+          </a>
+          <a class="m-card m-sm" href="#">
+            <div class="m-h"><em>// comments</em><h2>最新评论</h2><span class="arrow">↗</span></div>
+            <div id="mComments"></div>
+            <div class="m-tip">Twikoo 最新 3 条 · 示意</div>
+          </a>
+        </div>
+        <div class="m-col">
+          <a class="m-card m-sm" href="#">
+            <div class="m-h"><em>// calendar</em><h2>日历</h2><span class="arrow">↗</span></div>
+            <div id="mCal"></div>
+          </a>
+          <div class="m-card m-sm m-visit">
+            <div class="m-h"><em>// visitors</em><h2>访客</h2><span class="arrow">↗</span></div>
+            <div class="grid">
+              <div class="c"><div class="v">1</div><div class="k">30m 在线</div></div>
+              <div class="c"><div class="v">275</div><div class="k">30 天 UV</div></div>
+              <div class="c"><div class="v">317</div><div class="k">30 天 PV</div></div>
+            </div>
+            <div class="m-tip">umami share · 示例数据</div>
+          </div>
+          <div class="m-card m-sm">
+            <div class="m-h"><em>// weibo</em><h2>微博热搜</h2><span class="arrow">↗</span></div>
+            <div class="m-hot" id="mHot"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="m-foot">
+      <span>本站已稳定运行：<b id="mUp">--</b></span>
+      <span>Powered by <a href="#">Trilium</a><b> X </b><a href="#">Ankia</a> · Copyright © 2024–2026</span>
+    </footer>
+  </main>
+</div>
+
+<div class="m-top2" id="mTop2" role="button" aria-label="回到顶部">↑</div>
+
+<script>
+/* ===================== 示例数据（与桌面端原型同一份） ===================== */
+var POSTS = [
+  { t: "C++独占资源句柄（FILE*/socket/HANDLE）裸成员陷阱",
+    d: "类中保存 FILE*、socket fd、Windows HANDLE 这类独占系统资源，析构释放但不处理拷贝控制。",
+    tag: "C++", ago: "3个月前" },
+  { t: "几种常用 ACM 模版",
+    d: "为了提高输入输出速度，可以在开头加上 std::ios::sync_with_stdio(false)。",
+    tag: "C++", ago: "4个月前" },
+  { t: "通过 MSBuild 控制编译顺序",
+    d: "点击对应按钮即可实现对应功能，开始编译后也可以再次点击进行停止。",
+    tag: "应用软件", ago: "5个月前" },
+  { t: "C++ 之智能指针",
+    d: "《C++ Primer（第五版）》相关章节整理：为了更安全地使用动态内存，标准库提供了智能指针。",
+    tag: "C++", ago: "5个月前" },
+  { t: "C++ 之泛型算法",
+    d: "大多数算法定义在头文件 algorithm 中，numeric 中定义了一组数值泛型算法。",
+    tag: "C++", ago: "6个月前" }
+];
+
+var NOTES = [
+  { t: "03 - 周四", d: "又拍云联盟终于是结束了，可惜了，没有免费的又拍云 CDN 可用了。", ago: "3个月前" },
+  { t: "21 - 周二 关于 Certimate", d: "免费 SSL 证书有效期缩短之后，切证书变频繁，Certimate 可以自动续期、部署。", ago: "8个月前" },
+  { t: "11 - 周四 AI 幻觉", d: "这几天 Flutter 学习内容，豆包的幻觉越来越严重了，总是给出错误的内容。", ago: "1年前" },
+  { t: "28 - 周二 记一个关于本博客离奇的问题", d: "突然发现博客搜索无响应，F12 一看笔记搜索接口返回 403。", ago: "1年前" },
+  { t: "09 - 周四 国庆假期结束了", d: "🔒 密码访问", ago: "1年前" },
+  { t: "29 - 周一 还是兼职", d: "因为要做兼职办了营业执照、注册抖店，最后兼职不了了之。", ago: "1年前" },
+  { t: "19 - 周四 日志告警", d: "跨机日志终于收口到一个入口，抓取失败、落库失败都会推一条微信。", ago: "1.5年前" },
+  { t: "07 - 周三 备份脚本", d: "把日常备份跑通了，只在自己机器上跑，密钥不进云包。", ago: "1.5年前" }
+];
+
+var TAGS = [{ n: "Flutter", c: 29 }, { n: "C++", c: 14 }, { n: "Python", c: 6 },
+  { n: "Docker", c: 3 }, { n: "应用软件", c: 2 }, { n: "Vue", c: 2 }, { n: "Windows", c: 1 }];
+
+var CMTS = [["alice", "主题改版好看，公告位能常驻吗？", "2 天前"],
+  ["bob", "想换友链，邮箱在关于页", "5 天前"],
+  ["carol", "热力图近半年都是空的哈哈", "上周"]];
+
+var HOT = ["元旦假期出行高峰", "今年最后一个工作日", "跨年倒计时去哪", "C++ 依旧难替代",
+  "冬天第一场雪", "年末加班图鉴", "年度关键词", "回家最早的票", "深夜食堂又重播", "旧电脑还能救吗"];
+
+var SOC = ["github", "rss", "zhihu", "netease", "bilibili", "douban", "telegram", "mail", "csdn", "gitee"];
+var ICONS = {
+  github: 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12',
+  rss: 'M19.199 24C19.199 13.467 10.533 4.8 0 4.8V0c13.165 0 24 10.835 24 24h-4.801zM3.291 17.415c1.814 0 3.293 1.479 3.293 3.295 0 1.813-1.485 3.29-3.301 3.29C1.47 24 0 22.526 0 20.71s1.475-3.294 3.291-3.295zM15.909 24h-4.665c0-6.169-5.075-11.245-11.244-11.245V8.09c8.727 0 15.909 7.184 15.909 15.91z',
+  zhihu: 'M5.721 0C2.251 0 0 2.25 0 5.719V18.28C0 21.751 2.252 24 5.721 24h12.56C21.751 24 24 21.75 24 18.281V5.72C24 2.249 21.75 0 18.281 0zm1.964 4.078c-.271.73-.5 1.434-.68 2.11h4.587c.545-.006.445 1.168.445 1.171H9.384a58.104 58.104 0 01-.112 3.797h2.712c.388.023.393 1.251.393 1.266H9.183a9.223 9.223 0 01-.408 2.102l.757-.604c.452.456 1.512 1.712 1.906 2.177.473.681.063 2.081.063 2.081l-2.794-3.382c-.653 2.518-1.845 3.607-1.845 3.607-.523.468-1.58.82-2.64.516 2.218-1.73 3.44-3.917 3.667-6.497H4.491c0-.015.197-1.243.806-1.266h2.71c.024-.32.086-3.254.086-3.797H6.598c-.136.406-.158.447-.268.753-.594 1.095-1.603 1.122-1.907 1.155.906-1.821 1.416-3.6 1.591-4.064.425-1.124 1.671-1.125 1.671-1.125zM13.078 6h6.377v11.33h-2.573l-2.184 1.373-.401-1.373h-1.219zm1.313 1.219v8.86h.623l.263.937 1.455-.938h1.456v-8.86z',
+  netease: 'M13.046 9.388a3.919 3.919 0 0 0-.66.19c-.809.312-1.447.991-1.666 1.775a2.269 2.269 0 0 0-.074.81c.048.546.333 1.05.764 1.35a1.483 1.483 0 0 0 2.01-.286c.406-.531.355-1.183.24-1.636-.098-.387-.22-.816-.345-1.249a64.76 64.76 0 0 1-.269-.954zm-.82 10.07c-3.984 0-7.224-3.24-7.224-7.223 0-.98.226-3.02 1.884-4.822A7.188 7.188 0 0 1 9.502 5.6a.792.792 0 1 1 .587 1.472 5.619 5.619 0 0 0-2.795 2.462 5.538 5.538 0 0 0-.707 2.7 5.645 5.645 0 0 0 5.638 5.638c1.844 0 3.627-.953 4.542-2.428 1.042-1.68.772-3.931-.627-5.238a3.299 3.299 0 0 0-1.437-.777c.172.589.334 1.18.494 1.772.284 1.12.1 2.181-.519 2.989-.39.51-.956.888-1.592 1.064a3.038 3.038 0 0 1-2.58-.44 3.45 3.45 0 0 1-1.44-2.514c-.04-.467.002-.93.128-1.376.35-1.256 1.356-2.339 2.622-2.826a5.5 5.5 0 0 1 .823-.246l-.134-.505c-.37-1.371.25-2.579 1.547-3.007.329-.109.68-.145 1.025-.105.792.09 1.476.592 1.709 1.023.258.507-.096 1.153-.706 1.153a.788.788 0 0 1-.54-.213c-.088-.08-.163-.174-.259-.247a.825.825 0 0 0-.632-.166.807.807 0 0 0-.634.551c-.056.191-.031.406.02.595.07.256.159.597.217.82 1.11.098 2.162.54 2.97 1.296 1.974 1.844 2.35 4.886.892 7.233-1.197 1.93-3.509 3.177-5.889 3.177zM0 12c0 6.627 5.373 12 12 12s12-5.373 12-12S18.627 0 12 0 0 5.373 0 12Z',
+  bilibili: 'M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z',
+  douban: 'M.51 3.06h22.98V.755H.51V3.06Zm20.976 2.537v9.608h-2.137l-1.669 5.76H24v2.28H0v-2.28h6.32l-1.67-5.76H2.515V5.597h18.972Zm-5.066 9.608H7.58l1.67 5.76h5.501l1.67-5.76ZM18.367 7.9H5.634v5.025h12.733V7.9Z',
+  telegram: 'M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z',
+  mail: 'M15.61 12c0 1.99-1.62 3.61-3.61 3.61-1.99 0-3.61-1.62-3.61-3.61 0-1.99 1.62-3.61 3.61-3.61 1.99 0 3.61 1.62 3.61 3.61M12 0C5.383 0 0 5.383 0 12s5.383 12 12 12c2.424 0 4.761-.722 6.76-2.087l.034-.024-1.617-1.879-.027.017A9.494 9.494 0 0 1 12 21.54c-5.26 0-9.54-4.28-9.54-9.54 0-5.26 4.28-9.54 9.54-9.54 5.26 0 9.54 4.28 9.54 9.54a9.63 9.63 0 0 1-.225 2.05c-.301 1.239-1.169 1.618-1.82 1.568-.654-.053-1.42-.52-1.426-1.661V12A6.076 6.076 0 0 0 12 5.93 6.076 6.076 0 0 0 5.93 12 6.076 6.076 0 0 0 12 18.07a6.02 6.02 0 0 0 4.3-1.792 3.9 3.9 0 0 0 3.32 1.805c.874 0 1.74-.292 2.437-.821.719-.547 1.256-1.336 1.553-2.285.047-.154.135-.504.135-.507l.002-.013c.175-.76.253-1.52.253-2.457 0-6.617-5.383-12-12-12',
+  csdn: 'M5.721 0 C2.251 0 0 2.25 0 5.719 V18.28 C0 21.751 2.252 24 5.721 24 h12.56 C21.751 24 24 21.75 24 18.281 V5.72 C24 2.249 21.75 0 18.281 0 z m11.964 20.078 c -2.521127,1.148702 -7.021257,1.063026 -9.257157,-0.176244 -7.032096,-3.897592 -3.327532,-16.95337 4.810503,-16.95337 3.057134,0 6.050353,2.262707 5.362937,4.054083 -0.465835,1.21395 -0.617912,1.214611 -2.654548,0.01154 -4.185044,-2.472166 -7.901445,0.44038 -7.901445,6.190729 0,4.333447 4.53876,6.268816 8.384436,3.575199 0.917507,-0.642647 2.005103,-0.960229 2.416879,-0.705737 1.407412,0.869828 0.750992,3.132363 -1.161605,4.003801 z',
+  gitee: 'M5.721 0 C2.251 0 0 2.25 0 5.719 V18.28 C0 21.751 2.252 24 5.721 24 h12.56 C21.751 24 24 21.75 24 18.281 V5.72 C24 2.249 21.75 0 18.281 0 z m14.304,9.979 c0.84,0 1.204,0.347 1.204,0.743 l0,3.942 c0,2.885 -2.597,5.482 -5.482,5.482 l-11.28,0 c-0.396,0 -0.743,-0.347 -0.743,-0.743 l0,-10.784 c0,-2.885 2.597,-5.482 5.482,-5.482 l10.784,0 c0.396,0 0.742,0.347 0.742,0.743 l-0.001,2.199 c0,0.396 -0.347,0.743 -0.743,0.743 l-10.784,0 c-1.085,0 -2.072,0.905 -2.071,1.993 l0.001,7.193 c0,0.397 0.347,0.744 0.743,0.744 l7.188,0 c1.254,0 2.358,-1.004 2.358,-2.26 l0,-0.182 l0,0 l0,-0.182 c0,0 0,0 0,0 c0,-0.397 -0.347,-0.744 -0.744,-0.744 l-5.367,0 c0,0.001 0,0 0,0 c-0.397,0 -0.744,-0.354 -0.744,-0.747 l0.003,-1.911 c0,-0.396 0.347,-0.743 0.743,-0.743 l8.682,0 z'
+};
+
+function icon(name) {
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><title>' + name + '</title><path d="' + ICONS[name] + '"/></svg>';
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) {
+  return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+/* 近一年热力：确定性伪随机，近 13 周置零（示例数据，与桌面端一致） */
+function heat() {
+  var seed = 20261228, out = [];
+  function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+  for (var i = 0; i < 364; i++) {
+    if (i >= 273) { out.push(0); continue; }
+    var mid = 1 - Math.abs(i - 175) / 175;
+    var p = 0.26 + mid * 0.46, r = rnd();
+    out.push(r > p ? 0 : (r < p * 0.34 ? 3 : (r < p * 0.66 ? 2 : 1)));
+  }
+  return out;
+}
+
+function sparkline(vals, color) {
+  var w = 54, h = 18, max = Math.max.apply(null, vals), pts = [];
+  vals.forEach(function (v, i) {
+    pts.push(((i / (vals.length - 1)) * w).toFixed(1) + ',' + (h - (v / max) * (h - 2) - 1).toFixed(1));
+  });
+  return '<svg class="spark" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" fill="none">'
+    + '<polyline points="' + pts.join(' ') + '" stroke="' + color + '" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>'
+    + '</svg>';
+}
+
+/* ===================== 渲染 ===================== */
+function renderKpis() {
+  var SP = [3, 5, 4, 8, 6, 9, 7, 11, 9, 12];
+  var kpi = [
+    ['POSTS', POSTS.length, '篇', '平均 2.4mo / 篇', SP, '#22d3ee'],
+    ['NOTES', NOTES.length, '条', '最近 3mo', [2, 4, 3, 5, 4, 6, 5, 3, 4, 2], '#a78bfa'],
+    ['TAGS', TAGS.length, '个', '最热：' + TAGS[0].n + ' ' + TAGS[0].c, [1, 2, 4, 3, 5, 5, 6, 6, 7, 7], '#4f7cff'],
+    ['LAST UPDATE', '3', '个月', '距上次发布 · 2026-09', [9, 8, 9, 7, 8, 6, 7, 5, 4, 3], '#22d3ee']
+  ];
+  document.getElementById('mKpis').innerHTML = kpi.map(function (k) {
+    return '<div class="m-kpi"><div class="lb">' + k[0] + '</div>'
+      + '<div class="val">' + k[1] + '<small>' + k[2] + '</small></div>'
+      + '<div class="sub">' + k[3] + '</div>' + sparkline(k[4], k[5]) + '</div>';
+  }).join('');
+}
+
+function renderPosts() {
+  document.getElementById('mPosts').innerHTML = POSTS.map(function (p) {
+    return '<a class="m-post" href="#"><div class="row"><span class="t">' + p.t + '</span>'
+      + '<span class="tg">' + p.tag + '</span><span class="ago">' + p.ago + '</span></div>'
+      + '<div class="d">' + p.d + '</div></a>';
+  }).join('');
+}
+
+function renderNotes() {
+  document.getElementById('mNotes').innerHTML = NOTES.map(function (n) {
+    return '<a class="m-note" href="#"><div class="meta"><b>NOTE</b><span>' + n.t + '</span>'
+      + '<span>' + n.ago + '</span></div><div class="tx">' + n.d + '</div></a>';
+  }).join('');
+}
+
+function renderHeat() {
+  var hs = heat(), cols = '';
+  for (var w = 0; w < 52; w++) {
+    var cells = '';
+    for (var d = 0; d < 7; d++) {
+      var lv = hs[w * 7 + d] || 0;
+      cells += '<div class="m-cell' + (lv ? ' l' + lv : '') + '"></div>';
+    }
+    cols += '<div class="m-heatCol">' + cells + '</div>';
+  }
+  document.getElementById('mHeat').innerHTML = cols;
+}
+
+function renderSoc() {
+  document.getElementById('mSoc').innerHTML = SOC.map(function (s) {
+    return '<a href="#" title="' + s + '">' + icon(s) + '</a>';
+  }).join('');
+}
+
+function renderComments() {
+  document.getElementById('mComments').innerHTML = CMTS.map(function (c) {
+    return '<div class="m-cm"><div class="top"><b>' + c[0] + '</b><em>' + c[2] + '</em></div>'
+      + '<p>' + c[1] + '</p></div>';
+  }).join('');
+}
+
+function renderHot() {
+  document.getElementById('mHot').innerHTML = HOT.map(function (t, i) {
+    return '<a href="#" target="_blank"><s>' + (i + 1) + '</s><span>' + t + '</span></a>';
+  }).join('');
+}
+
+/* 日历：农历 / 星期 / 节气 / 节日 / 距元旦 全部现算；节气与节日只在当天出现 */
+function renderCal() {
+  var now = new Date();
+  var L = (window.Lunar && Lunar.fromDate) ? Lunar.fromDate(now) : null;
+  var CN = ['日', '一', '二', '三', '四', '五', '六'];
+  var MON = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+  var lunarLine = '', tag = [];
+  if (L) {
+    lunarLine = L.getYearInGanZhi() + '年 ' + L.getMonthInChinese() + '月' + L.getDayInChinese();
+    var jq = L.getJieQi();
+    if (jq) tag.push(jq);
+    var fs = L.getFestivals() || [];
+    if (fs.length) tag.push(fs[0]);
+  }
+  var head = '星期' + CN[now.getDay()] + (tag.length ? ' · ' + tag.join(' / ') : '');
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var left = Math.round((new Date(now.getFullYear() + 1, 0, 1) - today) / 86400000);
+  var tail = left > 0 ? '距元旦 ' + left + ' 天' : (left === 0 ? '今日元旦' : '');
+  document.getElementById('mCal').innerHTML = '<div class="m-cal"><div class="day">' + now.getDate() + '</div>'
+    + '<div class="mt"><b>' + MON[now.getMonth()] + '月 · ' + now.getFullYear() + '</b>'
+    + lunarLine + '<br>' + head + (tail ? '<br>' + tail : '') + '</div></div>';
+}
+
+/* 季节飘花（冬=雪 / 春=樱 / 夏=荷 / 秋=枫） */
+var PETAL = { spring: 'p-sakura', summer: 'p-lotus', autumn: 'p-maple', winter: 'p-snow' };
+function renderPetals() {
+  var m = new Date().getMonth() + 1;
+  var season = (m === 12 || m <= 2) ? 'winter' : (m <= 5 ? 'spring' : (m <= 8 ? 'summer' : 'autumn'));
+  var cls = PETAL[season], out = '';
+  for (var i = 0; i < 46; i++) {
+    var l = (i * 100 / 46 + (i % 5) * 0.8) % 100;
+    var dur = (11 + (i % 7) * 1.5).toFixed(1);
+    var delay = (-(i % 9) * 1.7).toFixed(1);
+    out += '<i class="' + cls + '" style="left:' + l.toFixed(1) + '%;animation-duration:' + dur
+      + 's;animation-delay:' + delay + 's;opacity:.8"></i>';
+  }
+  document.getElementById('mSnow').innerHTML = out;
+}
+
+/* ===================== 交互 ===================== */
+var burger = document.getElementById('mBurger');
+var side = document.getElementById('mSide');
+
+burger.addEventListener('click', function () {
+  var open = side.hasAttribute('hidden');
+  if (open) {
+    side.removeAttribute('hidden');
+    burger.classList.add('on');
+    burger.setAttribute('aria-expanded', 'true');
+    /* 展开后滚到侧栏起点，让「左右两列」马上可见 */
+    setTimeout(function () { side.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+  } else {
+    side.setAttribute('hidden', '');
+    burger.classList.remove('on');
+    burger.setAttribute('aria-expanded', 'false');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
+
+/* 导航选中态（原型仅视觉） */
+document.getElementById('mNav').addEventListener('click', function (e) {
+  var a = e.target.closest('a');
+  if (!a) return;
+  Array.prototype.forEach.call(this.querySelectorAll('a'), function (x) { x.classList.remove('on'); });
+  a.classList.add('on');
+});
+
+/* 回顶按钮 */
+var top2 = document.getElementById('mTop2');
+window.addEventListener('scroll', function () {
+  top2.classList.toggle('on', window.scrollY > 420);
+}, { passive: true });
+top2.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+/* 时钟 + 页脚运行时长（起点与原主题 blogStartTime 的示例一致：2024-09-01） */
+function pad(n) { return ('0' + n).slice(-2); }
+function tick() {
+  var d = new Date();
+  var c = document.getElementById('mClock');
+  if (c) c.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  var up = document.getElementById('mUp');
+  if (up) {
+    var start = new Date(2024, 8, 1, 0, 0, 0).getTime();
+    var s = Math.max(0, Math.floor((Date.now() - start) / 1000));
+    up.textContent = Math.floor(s / 86400) + ' 天 ' + pad(Math.floor(s % 86400 / 3600)) + ' 小时 '
+      + pad(Math.floor(s % 3600 / 60)) + ' 分 ' + pad(s % 60) + ' 秒';
+  }
+}
+
+renderKpis();
+renderPosts();
+renderNotes();
+renderHeat();
+renderSoc();
+renderComments();
+renderHot();
+renderCal();
+renderPetals();
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
