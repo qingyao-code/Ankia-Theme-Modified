@@ -16,6 +16,20 @@
         const _ankUmamiSite = String(subRoot.note.getLabelValue("umamiWebsiteId") || "").trim();
         const _ankUmamiToken = String(subRoot.note.getLabelValue("umamiToken") || "").trim();
         const _ankUmamiOn = !!(_ankUmamiBase && _ankUmamiSite && _ankUmamiToken);
+        var _ankTplNote = null;
+        try { _ankTplNote = subRoot.note.getRelationTarget ? subRoot.note.getRelationTarget("shareTemplate") : null; } catch (e) { _ankTplNote = null; }
+        var _ankAttList = [];
+        try { _ankAttList = (_ankTplNote && _ankTplNote.getAttachments) ? (_ankTplNote.getAttachments() || []) : []; } catch (e) { _ankAttList = []; }
+        function _ankAttUrl(titles, fallbackId) {
+          for (var _i = 0; _i < titles.length; _i++) {
+            for (var _j = 0; _j < _ankAttList.length; _j++) {
+              if (_ankAttList[_j] && _ankAttList[_j].title === titles[_i] && _ankAttList[_j].attachmentId) {
+                return "/api/attachments/" + _ankAttList[_j].attachmentId + "/download";
+              }
+            }
+          }
+          return fallbackId ? "/api/attachments/" + fallbackId + "/download" : "";
+        }
         
         function getDaysAgo(dateStr) {
           const date = new Date(dateStr);
@@ -46,7 +60,7 @@
   var _seoKind = (_seoCn === "首页" || _seoCn === "访客统计") ? "website" : "article";
   var _seoDate = note.getLabelValue("date") || "";
   var _seoTags = (note.getLabelValues("tags") || []).join(",");
-  var _seoBase = subRoot.note.getLabelValue("blogUrl") || "https://blog.askrabbit.net";
+  var _seoBase = subRoot.note.getLabelValue("blogUrl") || "";
   var _seoSid = (typeof note.shareId === "string") ? note.shareId : "";
   var _seoUrl = _seoKind === "website" ? _seoBase + "/" : (_seoSid ? _seoBase + "/" + _seoSid : "");
   var _seoUrlEnc = _seoUrl ? encodeURI(_seoUrl) : "";
@@ -64,7 +78,7 @@
   <link href="api/notes/<%= note.getRelation("prismCSS").value %>/download" rel="stylesheet">
   <script src="api/notes/<%= note.getRelation("qrCodeJS").value %>/download"></script>
   <script type="module" src="api/notes/<%= note.getRelation("prismJS").value %>/download"></script>
-  <script src="/api/attachments/Ty0WdZYZ0Q6O/download"></script>
+  <script src="<%= _ankAttUrl(["ankia-l2d-lunar.min.js", "lunar.min.js"], "Ty0WdZYZ0Q6O") %>"></script>
   <script src="https://unpkg.com/pinyin-pro"></script>
   <link rel="stylesheet" href="https://cdn.staticfile.org/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont/style.css" media="print" onload="this.media='all'">
@@ -1961,22 +1975,22 @@
 <script>
 /* 看板娘：oh-my-live2d 0.19.3 + koharu 模型（与原型一致），随机自绘气泡 */
 (function () {
-  var L2D_LIB = '/api/attachments/3lrcClpDxr9i/download';
-  var L2D_MODEL_JSON = '/api/attachments/ByZuSEkncNw7/download';
+  var L2D_LIB = '<%= _ankAttUrl(["ankia-l2d-lib.mjs", "ankia-l2d-oh-my-live2d.offline.mjs", "oh-my-live2d.offline.mjs"], "3lrcClpDxr9i") %>';
+  var L2D_MODEL_JSON = '<%= _ankAttUrl(["ankia-l2d-koharu.model.json", "koharu.model.json"], "ByZuSEkncNw7") %>';
   window.__ANK_L2D_FILES__ = {
-    'moc/koharu.moc': '/api/attachments/JZ4pLVxb9I1x/download',
-    'moc/koharu.2048/texture_00.png': '/api/attachments/rdqwiQeAXfNA/download',
-    'koharu.physics.json': '/api/attachments/acfCNOxWVucs/download',
-    'mtn/idle.mtn': '/api/attachments/MXguxNmzM0cb/download',
-    'mtn/01.mtn': '/api/attachments/Ct7neBnXQ2mG/download',
-    'mtn/02.mtn': '/api/attachments/cMafYvacGaQu/download',
-    'mtn/03.mtn': '/api/attachments/3hXcT1Ny3mpc/download',
-    'mtn/04.mtn': '/api/attachments/gltBeFN7f2xI/download',
-    'mtn/05.mtn': '/api/attachments/u9I7lVUcqgFx/download',
-    'mtn/06.mtn': '/api/attachments/Id52asrCvAcr/download',
-    'mtn/07.mtn': '/api/attachments/Jm4X3dyBzbLi/download',
-    'mtn/08.mtn': '/api/attachments/CB7e0R7QfOIA/download',
-    'mtn/09.mtn': '/api/attachments/eZQXSGocoSwY/download'
+    'moc/koharu.moc': '<%= _ankAttUrl(["ankia-l2d-koharu.moc", "koharu.moc"], "JZ4pLVxb9I1x") %>',
+    'moc/koharu.2048/texture_00.png': '<%= _ankAttUrl(["ankia-l2d-texture_00.png", "ankia-l2d-koharu.2048.texture_00.png", "texture_00.png"], "rdqwiQeAXfNA") %>',
+    'koharu.physics.json': '<%= _ankAttUrl(["ankia-l2d-koharu.physics.json", "koharu.physics.json"], "acfCNOxWVucs") %>',
+    'mtn/idle.mtn': '<%= _ankAttUrl(["ankia-l2d-idle.mtn", "ankia-l2d-koharu.mtn-idle.mtn"], "MXguxNmzM0cb") %>',
+    'mtn/01.mtn': '<%= _ankAttUrl(["ankia-l2d-01.mtn", "ankia-l2d-koharu.mtn-01.mtn"], "Ct7neBnXQ2mG") %>',
+    'mtn/02.mtn': '<%= _ankAttUrl(["ankia-l2d-02.mtn", "ankia-l2d-koharu.mtn-02.mtn"], "cMafYvacGaQu") %>',
+    'mtn/03.mtn': '<%= _ankAttUrl(["ankia-l2d-03.mtn", "ankia-l2d-koharu.mtn-03.mtn"], "3hXcT1Ny3mpc") %>',
+    'mtn/04.mtn': '<%= _ankAttUrl(["ankia-l2d-04.mtn", "ankia-l2d-koharu.mtn-04.mtn"], "gltBeFN7f2xI") %>',
+    'mtn/05.mtn': '<%= _ankAttUrl(["ankia-l2d-05.mtn", "ankia-l2d-koharu.mtn-05.mtn"], "u9I7lVUcqgFx") %>',
+    'mtn/06.mtn': '<%= _ankAttUrl(["ankia-l2d-06.mtn", "ankia-l2d-koharu.mtn-06.mtn"], "Id52asrCvAcr") %>',
+    'mtn/07.mtn': '<%= _ankAttUrl(["ankia-l2d-07.mtn", "ankia-l2d-koharu.mtn-07.mtn"], "Jm4X3dyBzbLi") %>',
+    'mtn/08.mtn': '<%= _ankAttUrl(["ankia-l2d-08.mtn", "ankia-l2d-koharu.mtn-08.mtn"], "CB7e0R7QfOIA") %>',
+    'mtn/09.mtn': '<%= _ankAttUrl(["ankia-l2d-09.mtn", "ankia-l2d-koharu.mtn-09.mtn"], "eZQXSGocoSwY") %>'
   };
   var L2D_MODEL = 'koharu';
   var L2D_TUNE = { koharu: { scale: 0.085, pos: [0, 118] } };

@@ -55,3 +55,26 @@
 1、当字数统计元素不存在时，强行显示字数会导致控制台报错。
 
 2、修复代码笔记无法直接复制的问题。
+
+
+## 导入 Trilium / 重新打包
+
+仓库的 `dist/Ankia-Theme.zip` 是可直接导入 Trilium 的发布包（不是普通源码压缩包）。导入后会在目标位置生成一个「我的博客」笔记树，包含首页、说说、文章分类、推荐阅读、DIY 导航栏、标签、未发表和 `Ankia-Theme` 主题子树，以及离线看板娘、农历库、Prism 等资源。
+
+- 在 Trilium 中右键目标父笔记 → 导入 → 选择 `dist/Ankia-Theme.zip`。
+- 修改主题源码后重新生成发布包：
+
+```bash
+node scripts/build-release.js
+```
+
+打包脚本会读取 `src/Ankia-Theme.ejs`、`src/Ankia-Theme.min.css`、`src/Ankia-Theme.min.js`、`src/toc_item.ejs`、`src/blogStateChange.js` 与 `src/assets/` 下的离线资源，生成带 `!!!meta.json` 的 Trilium 压缩笔记。模板中的看板娘、农历和二维码附件通过附件标题动态解析 URL，导入后附件 ID 被重新分配时仍可正常加载。
+
+### 主题配置
+
+站点配置位于「我的博客」根笔记的标签属性中：
+
+- 基础信息：`siteName`、`bloggerName`、`motto`、`blogStartTime`、`shareDescription`、`siteKeywords`、`blogUrl`、`announcement`。
+- Umami 访客统计：填写 `umamiBaseUrl`、`umamiWebsiteId`、`umamiToken` 三个标签；任一为空时自动隐藏首页访客卡片、导航中的访客统计入口、访客统计页及统计脚本。
+- Twikoo 评论：添加 `enableTwikoo` 标签，并将 `envId` 设置为 Twikoo 服务地址；留言板笔记已带 `showComments` 标签。
+- 友链：编辑导航栏「友链」笔记中的 JSON 内容，并在该笔记标签中维护 `notes`、`myTitle`、`myLink`、`myImg`、`myDes`。
