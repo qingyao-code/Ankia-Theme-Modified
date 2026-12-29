@@ -282,11 +282,17 @@ const statsPage = makeNote({
   attributes: [label('categoryName', '访客统计'), label('shareAlias', 'stats'), label('iconClass', 'bx bx-bar-chart-alt-2')]
 }, files).meta;
 
+// 标签云页：不在导航栏显示，但首页「全部标签 →」会通过 shareAlias=tagCloud 访问
+const tagCloudPage = makeNote({
+  id: 'ankTagCl01', title: '标签云', position: 60,
+  attributes: [label('categoryName', '标签云'), label('shareAlias', 'tagCloud'), label('shareHiddenFromTree'), label('iconClass', 'bx bx-purchase-tag-alt')]
+}, files).meta;
+
 const navRoot = makeNote({
   id: 'ankNav0001', title: 'DIY导航栏', position: 40,
   dirFileName: 'nav',
   attributes: [label('blogItemOrder', '4'), label('iconClass', 'bx bxs-wrench')],
-  children: [archivePage, messageBoardPage, friendsPage, aboutPage, statsPage]
+  children: [archivePage, messageBoardPage, friendsPage, aboutPage, statsPage, tagCloudPage]
 }, files).meta;
 children.push(navRoot);
 
@@ -467,10 +473,22 @@ const logoImage = makeNote({
   content: readSrc('assets/imgs/博客logo.jpg')
 }, files).meta;
 
+const wechatPayImage = makeNote({
+  id: 'ankWxImg01', title: '微信收款码', position: 40,
+  type: 'image', mime: 'image/webp', dataFileName: 'wechat-pay.webp',
+  content: readSrc('assets/imgs/微信收款码.webp')
+}, files).meta;
+
+const alipayImage = makeNote({
+  id: 'ankAliImg1', title: '支付宝收款码', position: 50,
+  type: 'image', mime: 'image/webp', dataFileName: 'alipay.webp',
+  content: readSrc('assets/imgs/支付宝收款码.webp')
+}, files).meta;
+
 const imgsNote = makeNote({
   id: 'ankImgs001', title: 'imgs', position: 80,
   dirFileName: 'imgs',
-  children: [avatarImage, bgImage, logoImage]
+  children: [avatarImage, bgImage, logoImage, wechatPayImage, alipayImage]
 }, files).meta;
 
 const readmeNote = makeNote({
@@ -479,11 +497,12 @@ const readmeNote = makeNote({
   content: [
     '<h2>Ankia-Theme-Modified 使用说明</h2>',
     '<ol>',
-    '<li>在 Trilium 里右键导入本压缩包，导入后会得到一个「我的博客」笔记；给「我的博客」添加 <code>#shareRoot</code> 标签即可作为分享站点根。</li>',
+    '<li>导入后会得到一个「我的博客」笔记树，根笔记已带 <code>#shareRoot</code> 标签；如果当前 Trilium 已经有其他分享根，请先移除旧分享根的 <code>#shareRoot</code>，或导入到干净的测试库。</li>',
     '<li>站点信息在「我的博客」的标签属性里修改：siteName、bloggerName、motto、blogStartTime、shareDescription、siteKeywords、blogUrl。</li>',
     '<li>如果使用 Umami 访客统计，在「我的博客」上填写 umamiBaseUrl、umamiWebsiteId、umamiToken 三个标签；任一为空时统计入口和统计脚本会自动隐藏。</li>',
     '<li>如果需要 Twikoo 评论，在「我的博客」上添加 enableTwikoo 标签，并把 envId 设置为 Twikoo 服务地址。</li>',
-    '<li>看板娘、农历库、二维码等离线资源已作为模板笔记的附件打进压缩包，无需额外上传。</li>',
+    '<li>文章发布使用主题子树中的「博文模板」，分类笔记放在「文章分类」下并设置 categoryName；详细用法见仓库 README。</li>',
+    '<li>看板娘、农历库、二维码、Prism 等离线资源已作为模板笔记的附件打进压缩包，无需额外上传。</li>',
     '</ol>'
   ].join('\n'),
   attributes: [label('shareHiddenFromTree'), label('archived', '')]
@@ -515,6 +534,8 @@ const rootAttrs = [
   label('motto', '做有趣的事，写想写的字。', { position: 140 }),
   relation('bloggerAvatar', 'ankAvtImg1', { position: 150 }),
   relation('homepageBG', 'ankBgImg01', { position: 160 }),
+  relation('wechatPay', 'ankWxImg01', { position: 165 }),
+  relation('aliPay', 'ankAliImg1', { position: 166 }),
   label('shareDescription', '输入你的网站介绍', { inheritable: true, position: 170 }),
   label('siteKeywords', '博客,技术,生活', { position: 180 }),
   label('sorted', 'blogItemOrder', { position: 190 }),
@@ -542,7 +563,9 @@ const rootAttrs = [
   label('label:umamiToken', 'promoted,alias=Umami 分享 Token,single,text', { position: 430 }),
   label('label:enableTwikoo', 'promoted,alias=启用 Twikoo 评论,,boolean', { position: 440 }),
   label('label:envId', 'promoted,alias=Twikoo 环境地址,single,text', { position: 450 }),
-  label('label:showComments', 'promoted,alias=显示评论,,boolean', { position: 460 })
+  label('label:showComments', 'promoted,alias=显示评论,,boolean', { position: 460 }),
+  label('label:enableReward', 'promoted,alias=开启打赏,,boolean', { position: 470 }),
+  label('label:showReward', 'promoted,alias=文章显示打赏,,boolean', { position: 480 })
 ];
 
 const rootNote = makeNote({
