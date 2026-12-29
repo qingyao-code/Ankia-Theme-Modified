@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * 生成可直接导入 Trilium 的主题压缩包：dist/Ankia-Theme.zip
+ * 生成可直接导入 Trilium 的主题压缩包：dist/Ankia-Theme-Modify.zip
  *
  * Trilium 的笔记导入包不是普通文件夹压缩：
  *   1. 压缩包根目录必须有 !!!meta.json（formatVersion: 2），描述每篇笔记、属性、子节点和附件；
@@ -19,7 +19,7 @@ const zlib = require('zlib');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const OUT_DIR = path.join(ROOT, 'dist');
-const OUT_FILE = path.join(OUT_DIR, 'Ankia-Theme.zip');
+const OUT_FILE = path.join(OUT_DIR, 'Ankia-Theme-Modify.zip');
 
 // ---------------------------------------------------------------------------
 // ZIP 写入（不依赖第三方包；UTF-8 文件名 + deflate）

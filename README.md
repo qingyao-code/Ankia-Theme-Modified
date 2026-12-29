@@ -4,7 +4,7 @@
 
 - Gitee 主仓库：<https://gitee.com/qingyao-code/Ankia-Theme-Modified>
 - GitHub 镜像：<https://github.com/qingyao-code/Ankia-Theme-Modified>（由 Gitee 镜像仓库自动同步）
-- 可导入发布包：[`dist/Ankia-Theme.zip`](dist/Ankia-Theme.zip)
+- 可导入发布包：[`dist/Ankia-Theme-Modify.zip`](dist/Ankia-Theme-Modify.zip)
 
 > 本仓库的模板、脚本和发布包已脱敏：不包含个人站点验证码、Umami share token、Twikoo 环境地址、私人后端地址等配置；部署时在 Trilium 的「我的博客」笔记标签里自行填写即可。
 
@@ -35,7 +35,7 @@
 
 - 通过「我的博客」根笔记的 labels 控制站点信息、社交链接、功能开关、Twikoo 与 Umami。
 - 任何 Umami 配置为空时自动隐藏首页访客卡、导航访客统计入口和统计内容，不加载 Umami 脚本。
-- 提供 `scripts/build-release.js` 生成 Trilium 可导入压缩包 `dist/Ankia-Theme.zip`（含 `!!!meta.json`、完整笔记树与全部离线附件）。
+- 提供 `scripts/build-release.js` 生成 Trilium 可导入压缩包 `dist/Ankia-Theme-Modify.zip`（含 `!!!meta.json`、完整笔记树与全部离线附件）。
 - 模板中的 `/wbhot` 是可选同源后端接口，未部署后端时微博热搜卡片无数据（详见下文）。
 
 ## 仓库结构
@@ -55,7 +55,7 @@ Ankia-Theme-Modified/
 ├── scripts/
 │   └── build-release.js         # 生成 Trilium 可导入 zip 的脚本（无第三方依赖）
 ├── dist/
-│   └── Ankia-Theme.zip          # 可直接导入 Trilium 的发布包
+│   └── Ankia-Theme-Modify.zip          # 可直接导入 Trilium 的发布包
 └── README.md / README.en.md
 ```
 
@@ -76,7 +76,7 @@ Ankia-Theme-Modified/
 ## 快速开始：导入发布包
 
 1. 先备份当前 Trilium 数据库。如果当前库已经有一个分享根（已给其他笔记标过 `#shareRoot`），请先移除旧分享根的 `#shareRoot`，或导入到干净的测试库；一个 Trilium 实例只能有一个生效的分享根。
-2. 在 Trilium 中右键目标父笔记（例如「根笔记」或「我的博客」父级）→ **导入** → 选择 `dist/Ankia-Theme.zip`。
+2. 在 Trilium 中右键目标父笔记（例如「根笔记」或「我的博客」父级）→ **导入** → 选择 `dist/Ankia-Theme-Modify.zip`。
 3. 如果导入对话框出现 **Safe import / 安全导入** 选项，建议取消勾选，避免 EJS/HTML 内容被额外清洗。
 4. 导入后得到一棵「我的博客」笔记树。发布包内的「我的博客」根笔记**已经带 `#shareRoot` 标签**，不需要再手动添加。
 5. 打开「我的博客 → Ankia-Theme」模板笔记，确认关系：
@@ -333,14 +333,14 @@ Ankia-Theme-Modified/
 node scripts/build-release.js
 ```
 
-脚本会读取 `src/` 素材并重新生成 `dist/Ankia-Theme.zip`，同时做附件完整性与 relations 目标存在性校验。生成后可以在干净的 Trilium 测试库里导入验证。
+脚本会读取 `src/` 素材并重新生成 `dist/Ankia-Theme-Modify.zip`，同时做附件完整性与 relations 目标存在性校验。生成后可以在干净的 Trilium 测试库里导入验证。
 
 ### 修改模板 / 样式 / 脚本后同步线上
 
 线上 Trilium 实际使用的是模板笔记、`shareCss` 和 `shareJs` 三个笔记的内容，不会自动读取本仓库文件。同步方式有两种：
 
 1. 打开对应笔记（`Ankia-Theme.ejs`、`Ankia-Theme.min.css`、`Ankia-Theme.min.js`、`toc_item`、`blogStateChange`），用「编辑」覆盖内容；
-2. 或者在 Trilium 中重新导入 `dist/Ankia-Theme.zip` 到测试库验证后再手动同步到线上。
+2. 或者在 Trilium 中重新导入 `dist/Ankia-Theme-Modify.zip` 到测试库验证后再手动同步到线上。
 
 模板中的静态资源版本参数当前为 `?v=20261229`；如果只改 CSS/JS 并直接覆盖线上内容，请同步更新该版本号（或强制刷新浏览器缓存），避免访客继续加载旧文件。
 
@@ -361,7 +361,7 @@ node scripts/build-release.js
 ## 常见问题
 
 **1. 导入后页面没有样式 / 布局错乱**
-确认导入的是完整 `dist/Ankia-Theme.zip`，且「我的博客」根笔记有 `#shareRoot`，`Ankia-Theme` 模板笔记的 `shareTemplate`、`shareCss`、`shareJs` 三个关系指向正确；若站点此前有别的分享根，先移除旧 `#shareRoot`。另确认导入时未启用 Safe import。
+确认导入的是完整 `dist/Ankia-Theme-Modify.zip`，且「我的博客」根笔记有 `#shareRoot`，`Ankia-Theme` 模板笔记的 `shareTemplate`、`shareCss`、`shareJs` 三个关系指向正确；若站点此前有别的分享根，先移除旧 `#shareRoot`。另确认导入时未启用 Safe import。
 
 **2. 看板娘、农历或二维码没有显示**
 确认主题子树里附件齐全且标题未被修改（见「离线附件说明」）；看板娘和农历模块不应依赖在线 CDN。浏览器控制台若提示附件 404，重新导入发布包并清理浏览器缓存。

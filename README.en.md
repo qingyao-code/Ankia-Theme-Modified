@@ -4,7 +4,7 @@ A modified Trilium / TriliumNext blog sharing theme based on [dvai/Ankia-Theme](
 
 - Gitee repository (main): <https://gitee.com/qingyao-code/Ankia-Theme-Modified>
 - GitHub mirror: <https://github.com/qingyao-code/Ankia-Theme-Modified> (automatically synced from Gitee)
-- Importable release package: [`dist/Ankia-Theme.zip`](dist/Ankia-Theme.zip)
+- Importable release package: [`dist/Ankia-Theme-Modify.zip`](dist/Ankia-Theme-Modify.zip)
 
 > The templates, scripts, and release package in this repository have been sanitized: they contain no personal site verification codes, Umami share tokens, Twikoo environment URLs, or private backend addresses. Fill those in through labels on your own 「我的博客」 root note after importing.
 
@@ -35,7 +35,7 @@ A modified Trilium / TriliumNext blog sharing theme based on [dvai/Ankia-Theme](
 
 - Site info, social links, feature switches, Twikoo, and Umami are configured through labels on the root note 「我的博客」.
 - If any of the three Umami labels is empty, the homepage visitors card, navigation stats entry, and stats content are hidden automatically and the Umami script is not loaded.
-- `scripts/build-release.js` generates a Trilium-importable package at `dist/Ankia-Theme.zip` containing `!!!meta.json`, the full note tree, and all offline attachments.
+- `scripts/build-release.js` generates a Trilium-importable package at `dist/Ankia-Theme-Modify.zip` containing `!!!meta.json`, the full note tree, and all offline attachments.
 - `/wbhot` is an optional same-origin backend endpoint; without it, the Weibo hot search card has no data (see below).
 
 ## Repository layout
@@ -55,7 +55,7 @@ Ankia-Theme-Modified/
 ├── scripts/
 │   └── build-release.js         # Builds the Trilium import ZIP (no third-party deps)
 ├── dist/
-│   └── Ankia-Theme.zip          # Ready-to-import release package
+│   └── Ankia-Theme-Modify.zip          # Ready-to-import release package
 └── README.md / README.en.md
 ```
 
@@ -76,7 +76,7 @@ Ankia-Theme-Modified/
 ## Quick start: import the release package
 
 1. Back up your Trilium database first. If your instance already has a share root (another note marked with `#shareRoot`), remove `#shareRoot` from the old root or import into a clean test database; a Trilium instance can only have one active share root.
-2. In Trilium, right-click the target parent note (for example the root note or the parent of 「我的博客」) → **Import** → choose `dist/Ankia-Theme.zip`.
+2. In Trilium, right-click the target parent note (for example the root note or the parent of 「我的博客」) → **Import** → choose `dist/Ankia-Theme-Modify.zip`.
 3. If the import dialog offers **Safe import**, uncheck it to avoid extra sanitization of EJS/HTML content.
 4. After import you get a 「我的博客」 note tree. Its root note **already carries `#shareRoot`**; you do not need to add it manually.
 5. Open the 「我的博客 → Ankia-Theme」 template note and confirm these relations:
@@ -333,14 +333,14 @@ Requires Node.js (18+ recommended; the builder uses only Node built-in modules, 
 node scripts/build-release.js
 ```
 
-The script reads `src/` assets and regenerates `dist/Ankia-Theme.zip`, validating attachment completeness and relation targets. Import the result into a clean Trilium test instance to verify.
+The script reads `src/` assets and regenerates `dist/Ankia-Theme-Modify.zip`, validating attachment completeness and relation targets. Import the result into a clean Trilium test instance to verify.
 
 ### Syncing template/CSS/JS changes to a live site
 
 A live Trilium site uses the contents of the template note, `shareCss`, and `shareJs`; it does not read files from this repository automatically. To update:
 
 1. Open the corresponding notes (`Ankia-Theme.ejs`, `Ankia-Theme.min.css`, `Ankia-Theme.min.js`, `toc_item`, `blogStateChange`) and overwrite their content; or
-2. Import `dist/Ankia-Theme.zip` into a test instance and sync after verification.
+2. Import `dist/Ankia-Theme-Modify.zip` into a test instance and sync after verification.
 
 The template currently uses `?v=20261229` as the static asset version query. If you overwrite live CSS/JS content, bump that version (or hard-refresh) so visitors do not keep loading cached old files.
 
@@ -361,7 +361,7 @@ Do not rename these titles when uploading attachments manually.
 ## Troubleshooting
 
 **1. No styles / broken layout after import**
-Make sure you imported the full `dist/Ankia-Theme.zip`, the 「我的博客」 root has `#shareRoot`, and the `Ankia-Theme` template note's `shareTemplate`, `shareCss`, and `shareJs` relations point to the right notes. Remove `#shareRoot` from any previous share root. Also make sure Safe import was disabled.
+Make sure you imported the full `dist/Ankia-Theme-Modify.zip`, the 「我的博客」 root has `#shareRoot`, and the `Ankia-Theme` template note's `shareTemplate`, `shareCss`, and `shareJs` relations point to the right notes. Remove `#shareRoot` from any previous share root. Also make sure Safe import was disabled.
 
 **2. Live2D mascot, lunar calendar, or QR code missing**
 Verify all attachments exist in the theme subtree with unmodified titles (see “Offline attachment titles”). The mascot and lunar modules should not depend on public CDNs. If the console reports attachment 404s, re-import the package and clear the browser cache.
