@@ -195,10 +195,15 @@
 
   /* 博主卡 */
   .m-me{text-align:center;padding:13px 10px 11px;}
-  .m-me .ava{width:46px;height:46px;margin:0 auto 8px;border-radius:13px;display:flex;align-items:center;
+  .m-me .ava{position:relative;overflow:hidden;
+    width:46px;height:46px;margin:0 auto 8px;border-radius:13px;display:flex;align-items:center;
     justify-content:center;font-size:18px;font-weight:800;color:#04121a;
     background:linear-gradient(135deg,#7fe9ff,#8b5cf6);
     box-shadow:0 10px 22px -12px rgba(34,211,238,.85),inset 0 1px 0 rgba(255,255,255,.5);}
+  /* 头像图片层：盖住名字首字；URL 为空或加载失败时把 img 移除，首字露出来 */
+  .m-me .ava>img{position:absolute;inset:0;z-index:2;width:100%;height:100%;
+    object-fit:cover;border-radius:inherit;background:#0d2430;}
+  .m-me .ava .ini{position:relative;z-index:1;font-style:normal;line-height:1;}
   .m-me b{display:block;font-size:13px;font-weight:700;}
   .m-me em{display:block;margin-top:1px;font-family:var(--mono);font-style:normal;font-size:9px;color:#6b8098;}
   .m-me p{margin:6px 0 0;font-size:10px;line-height:1.65;color:#8497aa;}
@@ -322,7 +327,7 @@
       <div class="m-sideCols">
         <div class="m-col">
           <div class="m-card m-sm m-me">
-            <div class="ava">遥</div><b>清遥</b><em>@askrabbit</em>
+            <div class="ava" id="mMeAva"></div><b>清遥</b><em>@askrabbit</em>
             <p>通信工程 / C++ 与车载 · 记技术笔记与日常</p>
             <div class="m-soc" id="mSoc"></div>
           </div>
@@ -424,6 +429,24 @@ var ICONS = {
 function icon(name) {
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><title>' + name + '</title><path d="' + ICONS[name] + '"/></svg>';
 }
+
+/* 头像：配了 URL 就用 <img>，为空或加载失败（404 / 跨域 / 证书错）则回落成名字首字
+   落地取值：博主头像 = bloggerAvatar（label bloggerAvatarLink 优先，否则 api/images/<noteId>/博主头像） */
+var AVATAR_ME = '';   // 填了就显示真实头像，留空则始终显示「遥」
+
+function avatarHTML(name, url, cls) {
+  var ch = String(name || '').trim().charAt(0) || '?';
+  var img = url
+    ? '<img src="' + url + '" alt="' + name + '" loading="lazy" referrerpolicy="no-referrer"'
+      + ' onerror="avFall(this)">'
+    : '';
+  return '<span class="' + (cls || 'ava') + '">' + img + '<i class="ini">' + ch + '</i></span>';
+}
+
+/* 加载失败：直接删掉 img，底下的首字自然露出 */
+function avFall(el) {
+  if (el && el.parentNode) el.parentNode.removeChild(el);
+}
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) {
   return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -498,6 +521,12 @@ function renderSoc() {
   document.getElementById('mSoc').innerHTML = SOC.map(function (s) {
     return '<a href="#" title="' + s + '">' + icon(s) + '</a>';
   }).join('');
+}
+
+/* 博主头像：URL 为空 → 首字；配了 URL → 图片，失败自动回落 */
+function renderMeAva() {
+  var el = document.getElementById('mMeAva');
+  if (el) el.outerHTML = avatarHTML('遥', AVATAR_ME, 'ava');
 }
 
 function renderComments() {
@@ -627,6 +656,7 @@ renderPosts();
 renderNotes();
 renderHeat();
 renderSoc();
+renderMeAva();
 renderComments();
 renderHot();
 renderCal();

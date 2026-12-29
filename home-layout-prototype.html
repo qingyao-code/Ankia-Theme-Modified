@@ -462,6 +462,11 @@
     font-family:var(--mono);font-size:15px;font-weight:700;color:#06131c;
     background:linear-gradient(140deg,#8ff2ff,#4ea6ff);
     box-shadow:0 0 0 1px rgba(143,242,255,.34),0 10px 20px -12px #22d3ee;}
+  /* 头像：图片层盖住名字首字；URL 为空或加载失败时移除 img，首字露出来 */
+  .q-me .ava,.q-fcard .av{position:relative;overflow:hidden;}
+  .q-me .ava>img,.q-fcard .av>img{position:absolute;inset:0;z-index:2;width:100%;height:100%;
+    object-fit:cover;border-radius:inherit;background:#0d2430;}
+  .q-me .ava .ini,.q-fcard .av .ini{position:relative;z-index:1;font-style:normal;line-height:1;}
   .q-fcard b{display:block;font-size:13px;color:#e3eef8;}
   .q-fcard .host{display:block;margin-top:3px;font-family:var(--mono);font-size:9px;color:#5a7186;}
   .q-fcard p{margin:10px 0 0;font-size:11.5px;line-height:1.7;color:#93a7bb;}
@@ -936,6 +941,25 @@ function icon(name, size) {
     + '<title>' + name + '</title><path d="' + ICONS[name] + '"/></svg>';
 }
 
+/* 头像：配了 URL 就用 <img>，为空或加载失败（404 / 跨域 / 证书错）则回落成名字首字
+   落地取值：博主头像 = bloggerAvatar（label bloggerAvatarLink 优先，否则 api/images/<noteId>/博主头像）；
+             友链头像 = 该笔记正文 JSON 里每一项的 img 字段 */
+var AVATAR_ME = '';   // 填了就显示真实头像，留空则始终显示「遥」
+
+function avatarHTML(name, url, cls) {
+  var ch = String(name || '').trim().charAt(0) || '?';
+  var img = url
+    ? '<img src="' + url + '" alt="' + name + '" loading="lazy" referrerpolicy="no-referrer"'
+      + ' onerror="avFall(this)">'
+    : '';
+  return '<span class="' + (cls || 'ava') + '">' + img + '<i class="ini">' + ch + '</i></span>';
+}
+
+/* 加载失败：直接删掉 img，底下的首字自然露出（不用假图占位，也不留碎图标） */
+function avFall(el) {
+  if (el && el.parentNode) el.parentNode.removeChild(el);
+}
+
 /* 季节自动判定：12–2 冬 / 3–5 春 / 6–8 夏 / 9–11 秋
    正式模板沿用原主题逻辑：Lunar 取当前节气，index 0-5 樱 / 6-11 荷 / 12-17 枫 / 18-23 雪 */
 function seasonOfNow() {
@@ -1016,7 +1040,7 @@ function meCardHTML() {
     return '<a href="#" title="' + s[1] + '">' + icon(s[0]) + '</a>';
   }).join('');
   return '<div class="q-panel q-side q-me">'
-    + '<div class="ava">遥</div>'
+    + avatarHTML('遥', AVATAR_ME, 'ava')
     + '<b>清遥</b><em>@askrabbit</em>'
     + '<p>通信工程 / C++ 与车载 · 记技术笔记与日常</p>'
     + '<div class="q-soc">' + SOC + '</div></div>';
@@ -1395,7 +1419,7 @@ function pageFlinks() {
   var cards = '<div class="q-fgrid">' + FRIENDS.map(function (f) {
     return '<a class="q-panel q-fcard" href="#" data-u="' + f.u + '">'
       + '<span class="go">↗</span>'
-      + '<div class="top"><span class="av">' + f.n.charAt(0) + '</span>'
+      + '<div class="top">' + avatarHTML(f.n, f.img || '', 'av')
       + '<div><b>' + f.n + '</b><span class="host">' + f.u.replace(/^https?:\/\//, '') + '</span></div></div>'
       + '<p>' + f.d + '</p></a>';
   }).join('') + '</div>';
