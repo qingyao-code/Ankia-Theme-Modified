@@ -30,3 +30,26 @@ Based on the original repository, this repository has added new features, made a
 ## Bug Fixes
 1. Fixed console error caused by forced word count display when the word count element does not exist.
 2. Fixed issue where code notes could not be copied directly.
+
+
+## Importing into Trilium / Rebuilding the Package
+
+`dist/Ankia-Theme.zip` in this repository is a Trilium-importable release package (not a plain source archive). Importing it creates a "我的博客" note tree at the target location, including Home, Moments, Categories, Recommended Reading, DIY Navigation, Tags, Unpublished, and the hidden `Ankia-Theme` subtree, together with offline Live2D, lunar calendar, Prism, and default assets.
+
+- In Trilium, right-click the target parent note → Import → select `dist/Ankia-Theme.zip`.
+- Rebuild the release package after editing the theme sources:
+
+```bash
+node scripts/build-release.js
+```
+
+The build script reads `src/Ankia-Theme.ejs`, `src/Ankia-Theme.min.css`, `src/Ankia-Theme.min.js`, `src/toc_item.ejs`, `src/blogStateChange.js`, and the offline assets under `src/assets/`, then generates a Trilium note archive with `!!!meta.json`. Live2D, lunar calendar, and QR code attachments are resolved by attachment title at render time, so they keep working after Trilium reassigns attachment IDs during import.
+
+### Theme Configuration
+
+Site settings are stored as labels on the root "我的博客" note:
+
+- Basic info: `siteName`, `bloggerName`, `motto`, `blogStartTime`, `shareDescription`, `siteKeywords`, `blogUrl`, `announcement`.
+- Umami visitor analytics: set `umamiBaseUrl`, `umamiWebsiteId`, and `umamiToken`. If any of them is empty, the homepage visitor card, the navigation entry, the visitor stats page, and the analytics script are hidden automatically.
+- Twikoo comments: add the `enableTwikoo` label and set `envId` to your Twikoo service URL. The message board note already has the `showComments` label.
+- Friend links: edit the JSON content of the "友链" note under DIY Navigation, and maintain `notes`, `myTitle`, `myLink`, `myImg`, and `myDes` on that note.
