@@ -1165,12 +1165,6 @@ body[data-ankwide] #menuCard{display:none!important;}
 #bloggerInfoCard #otherPlatformBar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 4px}
 #bloggerInfoCard #otherPlatformBar .platformStyle{display:inline-flex;padding:3px}
 
-/* 3) @handle */
-#ankHandle{
-  font-family:var(--ank-mono,ui-monospace,SFMono-Regular,Menlo,monospace);
-  font-size:10.5px;letter-spacing:.02em;color:#6f8499!important;margin:3px 0 9px;
-}
-
 /* 4) 概览 sparkline */
 #main .ank-kpi{display:flex!important;flex-direction:column}
 #main .ank-spark{display:block;width:100%;height:24px;margin-top:9px;opacity:.92;overflow:visible}
