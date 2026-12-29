@@ -1543,8 +1543,8 @@ function viewP(kind) {
    取数走 /api/websites/<id>/{stats,active}，这两个接口回 ACAO:* 且
    Access-Control-Allow-Headers 允许 x-umami-share-token，前端可跨域直连。 */
 var UMAMI = {
-  wid: 'e9d6f560-7ff1-43f2-bf7b-7e09b5a4db91',
-  token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ3ZWJzaXRlSWQiOiJlOWQ2ZjU2MC03ZmYxLTQzZjItYmY3Yi03ZTA5YjVhNGRiOTEiLCJpYXQiOjE3OTg0Mjg1NjN9.Nw3zRMubVoagNLCDezyUzW5f3up1RIs9pHXToLi9-ug'
+  wid: '',
+  token: ''
 };
 
 /* HTML 转义：url / title / referrer 都是外部字符串，直接拼进 innerHTML 就是存储型 XSS */
@@ -1558,7 +1558,7 @@ function loadVisits() {
   var root = document.getElementById('qVisit');
   if (!root || !window.fetch) return;
   var h = { 'x-umami-share-token': UMAMI.token };
-  var base = 'https://umami.askrabbit.net/api/websites/' + UMAMI.wid;
+  var base = 'https://umami.example.com/api/websites/' + UMAMI.wid;
   function set(k, v) {
     var el = root.querySelector('[data-k="' + k + '"]');
     if (el) { el.textContent = v; el.classList.remove('wait'); }
@@ -1772,7 +1772,7 @@ function statNum(k, v) {
 }
 /* umami v2 直连取数的唯一入口（分享 token 走请求头，毫秒时间戳） */
 function statApi(q) {
-  return fetch('https://umami.askrabbit.net/api/websites/' + UMAMI.wid + q, {
+  return fetch('https://umami.example.com/api/websites/' + UMAMI.wid + q, {
     headers: { 'x-umami-share-token': UMAMI.token }
   }).then(function (r) { return r.json(); });
 }
@@ -2003,7 +2003,7 @@ function loadStat() {
   if (STAT.freeze) { var snap0 = STAT.freeze; STAT.freeze = null; paintStat(snap0); return; }
   var now = Date.now();
   var h = { 'x-umami-share-token': UMAMI.token };
-  var base = 'https://umami.askrabbit.net/api/websites/' + UMAMI.wid;
+  var base = 'https://umami.example.com/api/websites/' + UMAMI.wid;
   function get(u) { return fetch(u, { headers: h }).then(function (r) { return r.json(); }); }
   /* 时间窗：今日 / 24 小时 / N 天 / 全部（全部先问 /daterange 拿数据起点） */
   var unit = (STAT.range === 'today' || STAT.range === '24h') ? 'hour' : 'day';
