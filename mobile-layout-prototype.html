@@ -166,8 +166,20 @@
   .m-heatLegend i{display:block;width:7px;height:7px;border-radius:1px;}
 
   /* ================= 右上按钮展开：桌面端左右栏，左右两列 ================= */
-  .m-side{scroll-margin-top:86px;}
-  .m-side[hidden]{display:none;}
+  /* ===== 右上按钮 → 覆盖在主体上的浮层（原主题 #mobileMenuContainer 同一套做法：fixed + 内部滚动） ===== */
+  .m-overlay{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,430px);
+    top:78px;bottom:0;z-index:20;overflow:hidden;
+    background:linear-gradient(180deg,rgba(5,9,16,.978),rgba(4,7,12,.992));
+    border-top:1px solid rgba(255,255,255,.07);
+    box-shadow:0 -20px 44px -26px rgba(0,0,0,.95);}
+  .m-overlay[hidden]{display:none;}
+  .m-overlay:not([hidden]){animation:mOvIn .2s ease-out;}
+  @keyframes mOvIn{from{opacity:0;transform:translate(-50%,14px);}to{opacity:1;transform:translate(-50%,0);}}
+  .m-overlayInner{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding:12px 14px 0;display:flex;flex-direction:column;}
+  html.ovOpen{overflow:hidden;}
+  html.ovOpen .m-top2{display:none;}
+  .m-overlay .m-foot2{margin-top:12px;padding-bottom:26px;}
   .m-sideTitle{display:flex;align-items:baseline;gap:7px;padding:2px 2px 9px;
     font-family:var(--mono);font-size:10px;color:#5f7489;}
   .m-sideTitle em{font-style:normal;color:#38bdf8;}
@@ -297,9 +309,16 @@
         <span>多</span><span style="margin-left:3px">· 每格一天</span></div>
     </section>
 
-    <!-- 右上按钮展开：桌面端左右栏，左列在前、右列在后 -->
-    <section class="m-side" id="mSide" hidden>
-      <div class="m-sideTitle"><em>// sidebar</em>桌面端左右栏<span>左列 / 右列 · 按桌面端顺序</span></div>
+    <footer class="m-foot">
+      <span>本站已稳定运行：<b class="mUpV">--</b></span>
+      <span>Powered by <a href="#">Trilium</a><b> X </b><a href="#">Ankia</a> · Copyright © 2024–2026</span>
+    </footer>
+  </main>
+
+  <!-- 右上按钮 → 覆盖在主体之上的浮层（原主题 #mobileMenuContainer 的做法：fixed + 内部滚动） -->
+  <div class="m-overlay" id="mOverlay" hidden>
+    <div class="m-overlayInner" id="mOverlayInner">
+      <div class="m-sideTitle"><em>// sidebar</em>旁栏卡片<span>左列 / 右列 · 按桌面端顺序</span></div>
       <div class="m-sideCols">
         <div class="m-col">
           <div class="m-card m-sm m-me">
@@ -337,13 +356,12 @@
           </div>
         </div>
       </div>
-    </section>
-
-    <footer class="m-foot">
-      <span>本站已稳定运行：<b id="mUp">--</b></span>
-      <span>Powered by <a href="#">Trilium</a><b> X </b><a href="#">Ankia</a> · Copyright © 2024–2026</span>
-    </footer>
-  </main>
+      <footer class="m-foot m-foot2">
+        <span>本站已稳定运行：<b class="mUpV">--</b></span>
+        <span>Powered by <a href="#">Trilium</a><b> X </b><a href="#">Ankia</a> · Copyright © 2024–2026</span>
+      </footer>
+    </div>
+  </div>
 </div>
 
 <div class="m-top2" id="mTop2" role="button" aria-label="回到顶部">↑</div>
@@ -536,23 +554,42 @@ function renderPetals() {
 
 /* ===================== 交互 ===================== */
 var burger = document.getElementById('mBurger');
-var side = document.getElementById('mSide');
+var overlay = document.getElementById('mOverlay');
+var ovInner = document.getElementById('mOverlayInner');
+var topBar = document.querySelector('.m-top');
+
+/* 浮层起点对齐顶栏底边，顶栏 sticky 保持在浮层之上，× 随时可点 */
+function syncOverlayTop() {
+  overlay.style.top = Math.round(topBar.getBoundingClientRect().height) + 'px';
+}
+function openOverlay() {
+  syncOverlayTop();
+  overlay.removeAttribute('hidden');
+  document.documentElement.classList.add('ovOpen');
+  ovInner.scrollTop = 0;
+  burger.classList.add('on');
+  burger.setAttribute('aria-expanded', 'true');
+}
+function closeOverlay() {
+  overlay.setAttribute('hidden', '');
+  document.documentElement.classList.remove('ovOpen');
+  burger.classList.remove('on');
+  burger.setAttribute('aria-expanded', 'false');
+}
 
 burger.addEventListener('click', function () {
-  var open = side.hasAttribute('hidden');
-  if (open) {
-    side.removeAttribute('hidden');
-    burger.classList.add('on');
-    burger.setAttribute('aria-expanded', 'true');
-    /* 展开后滚到侧栏起点，让「左右两列」马上可见 */
-    setTimeout(function () { side.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
-  } else {
-    side.setAttribute('hidden', '');
-    burger.classList.remove('on');
-    burger.setAttribute('aria-expanded', 'false');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+  if (overlay.hasAttribute('hidden')) openOverlay(); else closeOverlay();
 });
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && !overlay.hasAttribute('hidden')) closeOverlay();
+});
+
+window.addEventListener('resize', function () {
+  if (!overlay.hasAttribute('hidden')) syncOverlayTop();
+});
+
+syncOverlayTop();
 
 /* 导航选中态（原型仅视觉） */
 document.getElementById('mNav').addEventListener('click', function (e) {
@@ -575,12 +612,13 @@ function tick() {
   var d = new Date();
   var c = document.getElementById('mClock');
   if (c) c.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
-  var up = document.getElementById('mUp');
-  if (up) {
+  var ups = document.querySelectorAll('.mUpV');
+  if (ups.length) {
     var start = new Date(2024, 8, 1, 0, 0, 0).getTime();
     var s = Math.max(0, Math.floor((Date.now() - start) / 1000));
-    up.textContent = Math.floor(s / 86400) + ' 天 ' + pad(Math.floor(s % 86400 / 3600)) + ' 小时 '
+    var txt = Math.floor(s / 86400) + ' 天 ' + pad(Math.floor(s % 86400 / 3600)) + ' 小时 '
       + pad(Math.floor(s % 3600 / 60)) + ' 分 ' + pad(s % 60) + ' 秒';
+    Array.prototype.forEach.call(ups, function (el) { el.textContent = txt; });
   }
 }
 
